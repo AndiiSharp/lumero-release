@@ -314,6 +314,32 @@ def cmd_submit(metafile):
     print("SUBMITTED", m["bundleId"], d["data"]["attributes"]["state"])
 
 
+def cmd_pricing(metafile):
+    """Free in all territories, available in new territories too (replaces the web steps)."""
+    m = load_meta(metafile)
+    app = app_of(m)
+    aid = app["id"]
+    pts = get_all(f"/v1/apps/{aid}/appPricePoints?filter[territory]=USA&limit=200")
+    free = next(p for p in pts if float(p["attributes"]["customerPrice"]) == 0.0)
+    d = req("POST", "/v1/appPriceSchedules", {
+        "data": {"type": "appPriceSchedules", "relationships": {
+            "app": {"data": {"type": "apps", "id": aid}},
+            "baseTerritory": {"data": {"type": "territories", "id": "USA"}},
+            "manualPrices": {"data": [{"type": "appPrices", "id": "${p0}"}]}}},
+        "included": [{"type": "appPrices", "id": "${p0}", "attributes": {"startDate": None},
+                      "relationships": {"appPricePoint": {"data": {"type": "appPricePoints", "id": free["id"]}}}}]}, ok=(200, 201, 409))
+    print("price:", "free set" if not d.get("errors") else json.dumps(d["errors"])[:300])
+    terr = [t["id"] for t in get_all("/v1/territories?limit=200")]
+    inc = [{"type": "territoryAvailabilities", "id": "${t%d}" % i, "attributes": {"available": True},
+            "relationships": {"territory": {"data": {"type": "territories", "id": t}}}} for i, t in enumerate(terr)]
+    d = req("POST", "/v2/appAvailabilities", {
+        "data": {"type": "appAvailabilities", "attributes": {"availableInNewTerritories": True}, "relationships": {
+            "app": {"data": {"type": "apps", "id": aid}},
+            "territoryAvailabilities": {"data": [{"type": "territoryAvailabilities", "id": x["id"]} for x in inc]}}},
+        "included": inc}, ok=(200, 201, 409))
+    print("availability:", f"{len(terr)} territories" if not d.get("errors") else json.dumps(d["errors"])[:300])
+
+
 def cmd_status(metafile):
     m = load_meta(metafile)
     app = app_of(m)
@@ -324,4 +350,4 @@ def cmd_status(metafile):
 if __name__ == "__main__":
     c, a = sys.argv[1], sys.argv[2:]
     {"bundle": cmd_bundle, "profile": cmd_profile, "setup": cmd_setup, "attach": cmd_attach,
-     "submit": cmd_submit, "status": cmd_status}[c](*a)
+     "submit": cmd_submit, "status": cmd_status, "pricing": cmd_pricing}[c](*a)

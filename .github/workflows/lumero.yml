@@ -98,5 +98,6 @@ jobs:
               attach) python3 ci/asc.py attach ci/meta/$slug.json "$arg" ;;
               submit) python3 ci/asc.py submit ci/meta/$slug.json ;;
               status) python3 ci/asc.py status ci/meta/$slug.json ;;
+              pricing) python3 ci/asc.py pricing ci/meta/$slug.json ;;
             esac
           done
