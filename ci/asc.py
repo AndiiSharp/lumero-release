@@ -227,19 +227,29 @@ def cmd_setup(metafile, shotdir):
     present = ar["attributes"].keys()
     attrs = {k: False for k in bools if k in present}
     attrs.update({k: "NONE" for k in enums if k in present})
-    for _ in range(12):
+    tried_none = set()
+    for _ in range(40):
         d = req("PATCH", f"/v1/ageRatingDeclarations/{ar['id']}", {"data": {"type": "ageRatingDeclarations",
             "id": ar["id"], "attributes": attrs}}, ok=(200, 409, 422))
         errs = d.get("errors")
         if not errs:
             break
-        bad = [e.get("source", {}).get("pointer", "").split("/")[-1] for e in errs]
-        bad = [b for b in bad if b in attrs]
-        print("age rating retry, dropping", bad, [e.get("detail") for e in errs][:3])
-        if not bad:
+        changed = False
+        for e in errs:
+            name = e.get("source", {}).get("pointer", "").split("/")[-1]
+            code = e.get("code", "")
+            if not name:
+                continue
+            if "REQUIRED" in code and name not in attrs:
+                attrs[name] = False  # new yes/no questions (e.g. socialMedia): the apps have none of these features
+                changed = True
+            elif name in attrs and name not in tried_none and attrs[name] is False:
+                attrs[name] = "NONE"; tried_none.add(name); changed = True  # enum instead of bool
+            elif name in attrs:
+                attrs.pop(name); changed = True
+        print("age rating retry:", [(e.get("source", {}).get("pointer"), e.get("code")) for e in errs][:4])
+        if not changed:
             raise SystemExit("age rating failed: " + json.dumps(errs)[:800])
-        for b in bad:
-            attrs.pop(b)
     print("age rating set:", json.dumps(req("GET", f"/v1/appInfos/{info['id']}/ageRatingDeclaration")["data"]["attributes"]))
     v = editable_version(app_id, m["version"])
     req("PATCH", f"/v1/appStoreVersions/{v['id']}", {"data": {"type": "appStoreVersions", "id": v["id"], "attributes": {

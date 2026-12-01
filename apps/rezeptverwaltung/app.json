@@ -1,0 +1,40 @@
+{
+    "expo":  {
+                 "name":  "Lumero Rezepte",
+                 "slug":  "rezeptverwaltung",
+                 "version":  "1.1.0",
+                 "orientation":  "portrait",
+                 "userInterfaceStyle":  "automatic",
+                 "icon":  "./assets/icon.png",
+                 "android":  {
+                                 "package":  "de.appfabrik.rezeptverwaltung",
+                                 "versionCode":  2,
+                                 "adaptiveIcon":  {
+                                                      "foregroundImage":  "./assets/adaptive-foreground.png",
+                                                      "backgroundColor":  "#0B1B2B"
+                                                  },
+                                 "blockedPermissions":  [
+                                                            "android.permission.INTERNET",
+                                                            "android.permission.READ_EXTERNAL_STORAGE",
+                                                            "android.permission.WRITE_EXTERNAL_STORAGE",
+                                                            "android.permission.SYSTEM_ALERT_WINDOW"
+                                                        ]
+                             },
+                 "ios":  {
+                             "bundleIdentifier":  "de.lumero.rezepte",
+                             "buildNumber":  "1",
+                             "supportsTablet":  false,
+                             "infoPlist":  {
+                                               "ITSAppUsesNonExemptEncryption":  false
+                                           }
+                         },
+                 "web":  {
+                             "bundler":  "metro"
+                         },
+                 "splash":  {
+                                "backgroundColor":  "#0B1B2B",
+                                "resizeMode":  "contain",
+                                "image":  "./assets/splash.png"
+                            }
+             }
+}

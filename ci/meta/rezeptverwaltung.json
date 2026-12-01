@@ -1,0 +1,19 @@
+{
+  "bundleId": "de.lumero.rezepte",
+  "slug": "rezeptverwaltung",
+  "version": "1.1.0",
+  "locale": "de-DE",
+  "name": "Lumero Rezepte",
+  "subtitle": "Portionen rechnen, Kochmodus",
+  "keywords": "rezepte,kochbuch,kochen,backen,einkaufsliste,portionen,zutaten,kochmodus,offline,rezeptbuch",
+  "promo": "Dein eigenes Kochbuch: Portionen umrechnen, im Kochmodus Schritt für Schritt kochen und Fehlendes direkt auf die Einkaufsliste setzen.",
+  "description": "Lumero Rezepte ist dein privates Kochbuch – ohne Konto und ohne Werbung.\n\n• Rezepte mit Zutaten, Schritten, Zeiten und Kategorie\n• Portionsrechner: Mengen werden in messbare Werte umgerechnet (z. B. ½ TL, 335 g)\n• Kochmodus: jeder Schritt groß und gut lesbar, Weiter/Zurück mit großen Knöpfen\n• Zutaten abhaken und alles Fehlende mit einem Tipp auf die Einkaufsliste setzen\n• Suche nach Rezeptnamen und Zutaten, Filter nach Kategorie\n• Einkaufsliste mit Abhaken und Aufräumen\n• Hell- und Dunkelmodus, VoiceOver-Beschriftungen\n\nKein Konto, kein Internet, keine Werbung. Deine Rezepte bleiben auf deinem Gerät.",
+  "category": "FOOD_AND_DRINK",
+  "subcategory": null,
+  "copyright": "2026 Andrej Uvalic",
+  "supportUrl": "https://andiisharp.github.io/lumero-apps/rezepte-support.html",
+  "privacyUrl": "https://andiisharp.github.io/lumero-apps/rezepte-datenschutz.html",
+  "marketingUrl": "https://andiisharp.github.io/lumero-apps/",
+  "reviewNotes": "Offline-App ohne Anmeldung, keine Käufe, keine Werbung. Prüfpfad: \"Beispielrezept Linsensuppe anlegen\" -> Rezept öffnen -> Portionen mit + ändern (Mengen rechnen mit) -> \"Kochmodus starten\" -> \"Fehlendes auf die Einkaufsliste\" -> Tab \"Einkauf\". Demo-Video: https://andiisharp.github.io/lumero-apps/videos/rezepte-demo.mp4",
+  "screenshotDisplay": "APP_IPHONE_67"
+}

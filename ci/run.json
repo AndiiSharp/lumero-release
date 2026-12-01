@@ -1,1 +1,1 @@
-{"bundles":[],"build":["sudoku","einheitenrechner","habit-tracker"],"upload":true,"store":[["setup","sudoku"],["setup","einheitenrechner"],["attach","sudoku","run"],["attach","einheitenrechner","run"],["submit","sudoku"],["submit","einheitenrechner"]]}
+{"bundles":["rezeptverwaltung"],"build":[],"upload":false,"store":[["setup","sudoku"],["setup","einheitenrechner"],["attach","sudoku","7"],["attach","einheitenrechner","7"],["submit","sudoku"],["submit","einheitenrechner"]]}

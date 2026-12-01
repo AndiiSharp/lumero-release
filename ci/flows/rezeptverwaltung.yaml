@@ -1,0 +1,36 @@
+appId: de.lumero.rezepte
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Beispielrezept.*"
+    timeout: 60000
+- tapOn: "Beispielrezept.*"
+- tapOn: "Linsensuppe.*"
+- waitForAnimationToEnd
+- tapOn: "Eine Portion mehr"
+- tapOn: "Eine Portion mehr"
+- takeScreenshot: 01-rezept
+- tapOn: "1 Zwiebel.*|1½ Zwiebel.*"
+- tapOn: ".*Fehlendes auf die Einkaufsliste"
+- tapOn: "OK"
+- scrollUntilVisible:
+    element: ".*Kochmodus starten"
+- tapOn: ".*Kochmodus starten"
+- tapOn: "Nächster Schritt"
+- takeScreenshot: 02-kochmodus
+- tapOn: "Beenden"
+- tapOn: "Fertig"
+- tapOn: "Neues Rezept"
+- tapOn: "Name des Rezepts"
+- inputText: "Pfannkuchen"
+- tapOn: "Zutaten"
+- inputText: "250 g Mehl"
+- tapOn: "Sichern"
+- assertVisible: "Pfannkuchen.*"
+- takeScreenshot: 03-liste
+- tapOn: "Einkauf, tab.*"
+- waitForAnimationToEnd
+- takeScreenshot: 04-einkauf
+- tapOn: "Rezepte, tab.*"
+- assertVisible: "Neues Rezept"
