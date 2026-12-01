@@ -1,20 +1,20 @@
 appId: de.lumero.einheiten
+# iOS: chip labels contain the emoji ("🌡️ Temperatur"), tabs read "Gemerkt, tab, 2 of 3".
 ---
 - launchApp:
     clearState: true
 - extendedWaitUntil:
     visible: "Kopieren"
     timeout: 60000
-- tapOn: "Temperatur"
+- tapOn: ".{1,4}Temperatur"
 - tapOn: "Wert zum Umrechnen"
 - eraseText: 12
 - inputText: "100"
-- hideKeyboard:
-    optional: true
-- assertVisible: ".*212.*"
+- tapOn: "Ergebnis"
+- assertVisible: "212.?°F"
 - takeScreenshot: 01-temperatur
 - tapOn: "Merken"
-- tapOn: "Länge"
+- tapOn: ".{1,4}Länge"
 - tapOn: "Zieleinheit.*"
 - waitForAnimationToEnd
 - takeScreenshot: 03-einheitenwahl
@@ -23,15 +23,14 @@ appId: de.lumero.einheiten
 - tapOn: "Wert zum Umrechnen"
 - eraseText: 12
 - inputText: "1,75"
-- hideKeyboard:
-    optional: true
+- tapOn: "Ergebnis"
 - takeScreenshot: 02-laenge
 - tapOn: "Einheiten tauschen"
 - tapOn: "Merken"
-- tapOn: "Gemerkt"
+- tapOn: "Gemerkt, tab.*"
 - waitForAnimationToEnd
 - takeScreenshot: 04-gemerkt
-- tapOn: "Einstellungen"
+- tapOn: "Einstellungen, tab.*"
 - waitForAnimationToEnd
-- tapOn: "Umrechnen"
+- tapOn: "Umrechnen, tab.*"
 - assertVisible: "Kopieren"

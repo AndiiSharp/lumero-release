@@ -1,34 +1,35 @@
 appId: de.lumero.sudoku
+# iOS groups the texts of a button into one label (e.g. "Leicht 0 gelöst ›"), Maestro matches the whole label as regex.
 ---
 - launchApp:
     clearState: true
 - extendedWaitUntil:
-    visible: "Leicht"
+    visible: "Leicht.*"
     timeout: 60000
 - takeScreenshot: 05-stufen
-- tapOn: "Leicht"
+- tapOn: "Leicht.*"
 - extendedWaitUntil:
-    visible: ".*Hinweis.*"
+    visible: ".{1,4}Hinweis"
     timeout: 30000
-- tapOn: "Zeile 1, Spalte .*: leer"
-- tapOn: ".*Hinweis.*"
-- tapOn: "Zeile 5, Spalte .*: leer"
-- tapOn: "Zahl 5"
+- tapOn: "Zeile 1, Spalte \\d: leer"
+- tapOn: ".{1,4}Hinweis"
+- tapOn: "Zeile 5, Spalte \\d: leer"
+- tapOn: "Zahl 5.*"
 - takeScreenshot: 01-spiel
-- tapOn: ".*Zurück.*"
-- tapOn: ".*Notizen.*"
-- tapOn: "Zeile 9, Spalte .*: leer"
-- tapOn: "Notiz 2"
-- tapOn: "Notiz 7"
+- tapOn: ".{1,3}Zurück"
+- tapOn: ".{1,3}Notizen"
+- tapOn: "Zeile 9, Spalte \\d: leer"
+- tapOn: "Notiz 2.*"
+- tapOn: "Notiz 7.*"
 - takeScreenshot: 02-notizen
-- tapOn: ".*Notizen an.*"
-- tapOn: ".*Hinweis.*"
-- tapOn: ".*Hinweis.*"
+- tapOn: ".{1,3}Notizen an"
+- tapOn: ".{1,4}Hinweis"
+- tapOn: ".{1,4}Hinweis"
 - takeScreenshot: 03-hinweis
-- tapOn: "Statistik"
+- tapOn: "Statistik, tab.*"
 - waitForAnimationToEnd
 - takeScreenshot: 04-statistik
-- tapOn: "Einstellungen"
+- tapOn: "Einstellungen, tab.*"
 - waitForAnimationToEnd
-- tapOn: "Spiel"
-- assertVisible: ".*Hinweis.*"
+- tapOn: "Spiel, tab.*"
+- assertVisible: ".{1,4}Hinweis"
