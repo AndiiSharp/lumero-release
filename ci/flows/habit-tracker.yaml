@@ -1,0 +1,32 @@
+appId: de.lumero.gewohnheiten
+# Suggestions are only shown while the list is empty; further habits come via "Neue Gewohnheit".
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Vorschlag Wasser trinken hinzufügen"
+    timeout: 60000
+- tapOn: "Vorschlag Wasser trinken hinzufügen"
+- tapOn: "Neue Gewohnheit"
+- tapOn: "Name der Gewohnheit"
+- inputText: "Lesen"
+- tapOn: "Sichern"
+- tapOn: "Neue Gewohnheit"
+- tapOn: "Name der Gewohnheit"
+- inputText: "Sport"
+- tapOn: "Einmal pro Woche"
+- tapOn: "Sichern"
+- tapOn: "Wasser trinken heute erledigt"
+- tapOn: "Lesen heute erledigt"
+- tapOn: "Wasser trinken, .*"
+- takeScreenshot: 01-heute
+- tapOn: "Wasser trinken Täglich.*"
+- waitForAnimationToEnd
+- takeScreenshot: 02-kalender
+- tapOn: "Fertig"
+- tapOn: "Übersicht, tab.*"
+- waitForAnimationToEnd
+- takeScreenshot: 03-uebersicht
+- tapOn: "Einstellungen, tab.*"
+- tapOn: "Heute, tab.*"
+- assertVisible: "Neue Gewohnheit"

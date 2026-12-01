@@ -92,6 +92,7 @@ jobs:
         run: |
           jq -c '.store[]' ci/run.json | while read -r a; do
             cmd=$(echo "$a" | jq -r '.[0]'); slug=$(echo "$a" | jq -r '.[1]'); arg=$(echo "$a" | jq -r '.[2] // empty')
+            [ "$arg" = "run" ] && arg="${{ github.run_number }}"
             echo "=== $cmd $slug $arg"
             case "$cmd" in
               setup) python3 ci/asc.py setup ci/meta/$slug.json ci/shots/$slug ;;

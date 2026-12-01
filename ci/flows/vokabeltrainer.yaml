@@ -1,0 +1,40 @@
+appId: de.lumero.vokabeln
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Vokabeln, tab.*"
+    timeout: 60000
+- tapOn: "Vokabeln, tab.*"
+- tapOn: "20 Wörter laden"
+- assertVisible: "hello.*"
+- takeScreenshot: 03-liste
+- tapOn: "Neue Vokabel"
+- tapOn: "Wort in der Fremdsprache"
+- inputText: "the garden"
+- tapOn: "Übersetzung"
+- inputText: "der Garten"
+- tapOn: "Sichern"
+- tapOn: "Lernen, tab.*"
+- waitForAnimationToEnd
+- takeScreenshot: 05-start
+- tapOn: "Lernen starten.*"
+- tapOn: "Aufdecken"
+- takeScreenshot: 01-karte
+- tapOn: "Gewusst"
+- tapOn: "Aufdecken"
+- tapOn: "Nicht gewusst, nochmal"
+- tapOn: "Beenden"
+- tapOn: "Eintippen"
+- tapOn: "Lernen starten.*"
+- tapOn: "Deine Antwort"
+- inputText: "Haus"
+- tapOn: "Prüfen"
+- takeScreenshot: 02-eintippen
+- tapOn: "Weiter"
+- tapOn: "Beenden"
+- tapOn: "Fortschritt, tab.*"
+- waitForAnimationToEnd
+- takeScreenshot: 04-fortschritt
+- tapOn: "Lernen, tab.*"
+- assertVisible: "Lernen starten.*"

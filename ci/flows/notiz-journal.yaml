@@ -1,0 +1,35 @@
+appId: de.lumero.journal
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Neuer Eintrag"
+    timeout: 60000
+- tapOn: "Neuer Eintrag"
+- tapOn: "gut"
+- tapOn: "Titel"
+- inputText: "Erster Schnee"
+- tapOn: "Text"
+- inputText: "Heute Morgen lag Schnee im Garten. Kaffee am Fenster, dann ein langer Spaziergang."
+- tapOn: ".{1,2}Aufgabe"
+- inputText: "Winterreifen aufziehen"
+- tapOn: ".{1,2}Aufgabe"
+- inputText: "Schal suchen"
+- tapOn: ".{1,2}Abhaken"
+- tapOn: "Winterreifen aufziehen"
+- takeScreenshot: 02-eintrag
+- tapOn: "Fertig, Eintrag ist gespeichert"
+- tapOn: "Neuer Eintrag"
+- tapOn: "sehr gut"
+- tapOn: "Text"
+- inputText: "Projekt abgeschlossen, Abendessen mit Freunden."
+- tapOn: "Fertig, Eintrag ist gespeichert"
+- assertVisible: "Erster Schnee.*"
+- takeScreenshot: 01-liste
+- tapOn: "Rückblick, tab.*"
+- waitForAnimationToEnd
+- takeScreenshot: 03-rueckblick
+- tapOn: "Journal, tab.*"
+- tapOn: "Im Journal suchen"
+- inputText: "schnee"
+- assertVisible: "Erster Schnee.*"

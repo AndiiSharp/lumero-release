@@ -50,7 +50,7 @@ if xcrun simctl spawn "$DEV" launchctl list | grep -q "$BID"; then echo "app sti
 xcrun simctl spawn "$DEV" log show --last 5m --style compact --predicate "process == \"$SCHEME\"" > "$OUT/sim-log.txt" 2>/dev/null || true
 # App Store wants 6.7"/6.9" portrait screenshots: normalise to 1290x2796
 mkdir -p "$OUT/store-shots"
-for f in "$OUT"/shots/*.png; do [ -f "$f" ] || continue; sips -z 2796 1290 "$f" --out "$OUT/store-shots/$(basename "$f")" > /dev/null; done
+find "$OUT/maestro" "$OUT/shots" -path '*takeScreenshot*' -name '*.png' -o -path "$OUT/shots/*" -name '*.png' 2>/dev/null | while read -r f; do cp "$f" "$OUT/store-shots/$(basename "$f")"; done
 ls -la "$OUT/store-shots"
 xcrun simctl shutdown "$DEV" || true
 [ "$MRC" = 0 ] || { echo "GUIDED TEST FAILED - not uploading"; exit 1; }
@@ -67,8 +67,9 @@ AUTH="-authenticationKeyPath $KEYDIR/AuthKey_$ASC_KEY_ID.p8 -authenticationKeyID
 if [ -z "$DIST_P12_B64" ]; then
   echo "== no distribution certificate given: Apple cloud-managed automatic signing via API key"
   xcodebuild -workspace "$WS" -scheme "$SCHEME" -configuration Release -destination 'generic/platform=iOS' \
-    -archivePath build/App.xcarchive DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGN_STYLE=Automatic \
-    -allowProvisioningUpdates $AUTH archive > "$OUT/archive.log" 2>&1 || { tail -n 80 "$OUT/archive.log"; exit 1; }
+    -archivePath build/App.xcarchive DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGNING_ALLOWED=NO \
+    archive > "$OUT/archive.log" 2>&1 || { tail -n 80 "$OUT/archive.log"; exit 1; }
+  # team has no devices -> no development profile; sign only at export with a cloud-managed App Store profile
   cat > build/export.plist <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
