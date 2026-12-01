@@ -58,6 +58,36 @@ xcrun simctl shutdown "$DEV" || true
 [ "$UPLOAD" = "1" ] || { echo "UPLOAD disabled"; exit 0; }
 echo "== 3) sign + upload (build $BUILD_NR)"
 KEYDIR=$(mktemp -d)
+python3 - "$KEYDIR/AuthKey_$ASC_KEY_ID.p8" <<'PY'
+import os,sys
+raw=os.environ["ASC_KEY_P8"]; b="".join(raw.replace("-----BEGIN PRIVATE KEY-----","").replace("-----END PRIVATE KEY-----","").split())
+open(sys.argv[1],"w").write("-----BEGIN PRIVATE KEY-----\n"+"\n".join(b[i:i+64] for i in range(0,len(b),64))+"\n-----END PRIVATE KEY-----\n")
+PY
+AUTH="-authenticationKeyPath $KEYDIR/AuthKey_$ASC_KEY_ID.p8 -authenticationKeyID $ASC_KEY_ID -authenticationKeyIssuerID $ASC_ISSUER_ID"
+if [ -z "$DIST_P12_B64" ]; then
+  echo "== no distribution certificate given: Apple cloud-managed automatic signing via API key"
+  xcodebuild -workspace "$WS" -scheme "$SCHEME" -configuration Release -destination 'generic/platform=iOS' \
+    -archivePath build/App.xcarchive DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGN_STYLE=Automatic \
+    -allowProvisioningUpdates $AUTH archive > "$OUT/archive.log" 2>&1 || { tail -n 80 "$OUT/archive.log"; exit 1; }
+  cat > build/export.plist <<EOF
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>method</key><string>app-store-connect</string>
+  <key>destination</key><string>upload</string>
+  <key>teamID</key><string>$TEAM_ID</string>
+  <key>signingStyle</key><string>automatic</string>
+  <key>uploadSymbols</key><true/>
+  <key>manageAppVersionAndBuildNumber</key><false/>
+</dict></plist>
+EOF
+  xcodebuild -exportArchive -archivePath build/App.xcarchive -exportOptionsPlist build/export.plist -exportPath "$OUT/export" \
+    -allowProvisioningUpdates $AUTH 2>&1 | tail -n 30 | tee "$OUT/upload.log"
+  rm -rf "$KEYDIR"
+  grep -q "EXPORT SUCCEEDED\|Upload succeeded\|Uploaded" "$OUT/upload.log" || { echo "UPLOAD FAILED"; exit 1; }
+  echo "UPLOADED $BID build $BUILD_NR" | tee -a "$OUT/test-result.txt"
+  exit 0
+fi
 python3 "$ROOT/ci/asc.py" profile "$BID" "$KEYDIR/prof" | tee "$KEYDIR/uuid.txt"
 PROFILE_UUID=$(tail -n 1 "$KEYDIR/uuid.txt")
 for D in "$HOME/Library/MobileDevice/Provisioning Profiles" "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"; do

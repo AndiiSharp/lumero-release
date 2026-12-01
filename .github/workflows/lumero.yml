@@ -66,7 +66,7 @@ jobs:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
-          TEAM_ID: ${{ secrets.TEAM_ID }}
+          TEAM_ID: LQKSXQ4KHR
           DIST_P12_B64: ${{ secrets.DIST_P12_B64 }}
           DIST_P12_PASS: ${{ secrets.DIST_P12_PASS }}
       - uses: actions/upload-artifact@v4
