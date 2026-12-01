@@ -316,6 +316,8 @@ def cmd_submit(metafile):
     if not sub:
         sub = req("POST", "/v1/reviewSubmissions", {"data": {"type": "reviewSubmissions", "attributes": {"platform": "IOS"},
             "relationships": {"app": {"data": {"type": "apps", "id": app["id"]}}}}})["data"]
+    items = get_all(f"/v1/reviewSubmissions/{sub['id']}/items")
+    if not items:
         req("POST", "/v1/reviewSubmissionItems", {"data": {"type": "reviewSubmissionItems", "relationships": {
             "reviewSubmission": {"data": {"type": "reviewSubmissions", "id": sub["id"]}},
             "appStoreVersion": {"data": {"type": "appStoreVersions", "id": v["id"]}}}}})
@@ -339,7 +341,7 @@ def cmd_pricing(metafile):
         "included": [{"type": "appPrices", "id": "${p0}", "attributes": {"startDate": None},
                       "relationships": {"appPricePoint": {"data": {"type": "appPricePoints", "id": free["id"]}}}}]}, ok=(200, 201, 409))
     print("price:", "free set" if not d.get("errors") else json.dumps(d["errors"])[:300])
-    terr = [t["id"] for t in get_all("/v1/territories?limit=200")]
+    terr = [t["id"] for t in get_all("/v1/territories?limit=200") if t["id"] != "CHN"]  # see cmd_nochina
     inc = [{"type": "territoryAvailabilities", "id": "${t%d}" % i, "attributes": {"available": True},
             "relationships": {"territory": {"data": {"type": "territories", "id": t}}}} for i, t in enumerate(terr)]
     d = req("POST", "/v2/appAvailabilities", {
@@ -348,6 +350,26 @@ def cmd_pricing(metafile):
             "territoryAvailabilities": {"data": [{"type": "territoryAvailabilities", "id": x["id"]} for x in inc]}}},
         "included": inc}, ok=(200, 201, 409))
     print("availability:", f"{len(terr)} territories" if not d.get("errors") else json.dumps(d["errors"])[:300])
+
+
+def cmd_nochina(metafile):
+    """New apps sold in China mainland need extra compliance forms (security assessment, AI content).
+    We don't file legal declarations on the owner's behalf, so China mainland is excluded."""
+    m = load_meta(metafile)
+    app = app_of(m)
+    av = req("GET", f"/v1/apps/{app['id']}/appAvailabilityV2").get("data")
+    if not av:
+        raise SystemExit("no availability yet")
+    tas = get_all(f"/v2/appAvailabilities/{av['id']}/territoryAvailabilities?include=territory&limit=200")
+    for ta in tas:
+        terr = ta.get("relationships", {}).get("territory", {}).get("data", {}).get("id")
+        if terr == "CHN":
+            if ta["attributes"].get("available"):
+                req("PATCH", f"/v1/territoryAvailabilities/{ta['id']}", {"data": {"type": "territoryAvailabilities", "id": ta["id"],
+                    "attributes": {"available": False}}})
+            print("china mainland excluded")
+            return
+    print("CHN not found in availability list")
 
 
 def cmd_status(metafile):
@@ -360,4 +382,4 @@ def cmd_status(metafile):
 if __name__ == "__main__":
     c, a = sys.argv[1], sys.argv[2:]
     {"bundle": cmd_bundle, "profile": cmd_profile, "setup": cmd_setup, "attach": cmd_attach,
-     "submit": cmd_submit, "status": cmd_status, "pricing": cmd_pricing}[c](*a)
+     "submit": cmd_submit, "status": cmd_status, "pricing": cmd_pricing, "nochina": cmd_nochina}[c](*a)

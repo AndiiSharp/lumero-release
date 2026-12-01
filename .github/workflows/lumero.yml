@@ -100,5 +100,6 @@ jobs:
               submit) python3 ci/asc.py submit ci/meta/$slug.json ;;
               status) python3 ci/asc.py status ci/meta/$slug.json ;;
               pricing) python3 ci/asc.py pricing ci/meta/$slug.json ;;
+              nochina) python3 ci/asc.py nochina ci/meta/$slug.json ;;
             esac
           done

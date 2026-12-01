@@ -1,1 +1,1 @@
-{"bundles":["rezeptverwaltung"],"build":[],"upload":false,"store":[["setup","sudoku"],["setup","einheitenrechner"],["attach","sudoku","7"],["attach","einheitenrechner","7"],["submit","sudoku"],["submit","einheitenrechner"]]}
+{"bundles":[],"build":[],"upload":false,"store":[["nochina","sudoku"],["nochina","einheitenrechner"],["nochina","habit-tracker"],["submit","sudoku"],["submit","einheitenrechner"],["status","sudoku"],["status","einheitenrechner"]]}
