@@ -1,0 +1,37 @@
+appId: de.lumero.einheiten
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Kopieren"
+    timeout: 60000
+- tapOn: "Temperatur"
+- tapOn: "Wert zum Umrechnen"
+- eraseText: 12
+- inputText: "100"
+- hideKeyboard:
+    optional: true
+- assertVisible: ".*212.*"
+- takeScreenshot: 01-temperatur
+- tapOn: "Merken"
+- tapOn: "Länge"
+- tapOn: "Zieleinheit.*"
+- waitForAnimationToEnd
+- takeScreenshot: 03-einheitenwahl
+- tapOn: "Zoll.*"
+- waitForAnimationToEnd
+- tapOn: "Wert zum Umrechnen"
+- eraseText: 12
+- inputText: "1,75"
+- hideKeyboard:
+    optional: true
+- takeScreenshot: 02-laenge
+- tapOn: "Einheiten tauschen"
+- tapOn: "Merken"
+- tapOn: "Gemerkt"
+- waitForAnimationToEnd
+- takeScreenshot: 04-gemerkt
+- tapOn: "Einstellungen"
+- waitForAnimationToEnd
+- tapOn: "Umrechnen"
+- assertVisible: "Kopieren"

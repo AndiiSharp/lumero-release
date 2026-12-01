@@ -1,0 +1,19 @@
+{
+  "bundleId": "de.lumero.einheiten",
+  "slug": "einheitenrechner",
+  "version": "1.1.0",
+  "locale": "de-DE",
+  "name": "Lumero Einheiten",
+  "subtitle": "Offline umrechnen ohne Werbung",
+  "keywords": "einheiten,umrechner,meter,fuß,zoll,celsius,fahrenheit,kg,pfund,liter,psi,bar,kwh,ps,mpg",
+  "promo": "Zahl eingeben, Einheit wählen, fertig: Lumero Einheiten rechnet Länge, Gewicht, Temperatur, Volumen und mehr sofort um – offline und ohne Werbung.",
+  "description": "Lumero Einheiten rechnet die Einheiten um, die im Alltag wirklich vorkommen: Rezepte aus den USA, Reifendruck in PSI, Laufzeiten in Meilen, Leistung in PS oder kW.\n\n• 12 Kategorien: Länge, Gewicht, Temperatur, Volumen, Fläche, Tempo, Zeit, Daten, Druck, Energie, Leistung, Verbrauch\n• Temperatur korrekt mit Nullpunkt-Verschiebung, Verbrauch (l/100 km ↔ mpg) korrekt als Kehrwert\n• Deutsche Eingabe mit Komma: „12,5“ funktioniert genauso wie „12.5“\n• Einheiten mit einem Tipp tauschen, Ergebnis kopieren\n• Häufige Umrechnungen merken und mit einem Tipp wieder öffnen\n• Hell- und Dunkelmodus, große Bedienflächen\n\nBewusst nicht enthalten: Währungen. Wechselkurse ändern sich täglich und lassen sich offline nicht verlässlich angeben.\n\nDie App braucht kein Konto, kein Internet und keine Berechtigungen. Alles bleibt auf deinem Gerät.",
+  "category": "UTILITIES",
+  "subcategory": null,
+  "copyright": "2026 Andrej Uvalic",
+  "supportUrl": "https://andiisharp.github.io/lumero-apps/einheiten-support.html",
+  "privacyUrl": "https://andiisharp.github.io/lumero-apps/einheiten-datenschutz.html",
+  "marketingUrl": "https://andiisharp.github.io/lumero-apps/",
+  "reviewNotes": "Offline-App ohne Anmeldung, keine Käufe, keine Werbung. Prüfpfad: Kategorie \"Temperatur\" -> Wert 100 -> Ergebnis 212 °F -> \"Merken\" -> Tab \"Gemerkt\". Demo-Video der Bedienung im iPhone-Simulator: https://andiisharp.github.io/lumero-apps/videos/einheiten-demo.mp4",
+  "screenshotDisplay": "APP_IPHONE_67"
+}

@@ -1,0 +1,34 @@
+appId: de.lumero.sudoku
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Leicht"
+    timeout: 60000
+- takeScreenshot: 05-stufen
+- tapOn: "Leicht"
+- extendedWaitUntil:
+    visible: ".*Hinweis.*"
+    timeout: 30000
+- tapOn: "Zeile 1, Spalte .*: leer"
+- tapOn: ".*Hinweis.*"
+- tapOn: "Zeile 5, Spalte .*: leer"
+- tapOn: "Zahl 5"
+- takeScreenshot: 01-spiel
+- tapOn: ".*Zurück.*"
+- tapOn: ".*Notizen.*"
+- tapOn: "Zeile 9, Spalte .*: leer"
+- tapOn: "Notiz 2"
+- tapOn: "Notiz 7"
+- takeScreenshot: 02-notizen
+- tapOn: ".*Notizen an.*"
+- tapOn: ".*Hinweis.*"
+- tapOn: ".*Hinweis.*"
+- takeScreenshot: 03-hinweis
+- tapOn: "Statistik"
+- waitForAnimationToEnd
+- takeScreenshot: 04-statistik
+- tapOn: "Einstellungen"
+- waitForAnimationToEnd
+- tapOn: "Spiel"
+- assertVisible: ".*Hinweis.*"

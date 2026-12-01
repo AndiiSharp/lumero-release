@@ -1,0 +1,19 @@
+{
+  "bundleId": "de.lumero.sudoku",
+  "slug": "sudoku",
+  "version": "1.1.0",
+  "locale": "de-DE",
+  "name": "Lumero Sudoku",
+  "subtitle": "Rätsel mit genau einer Lösung",
+  "keywords": "sudoku,rätsel,zahlen,logik,denkspiel,offline,notizen,leicht,schwer,klassisch",
+  "promo": "Klassisches Sudoku in drei Stufen. Jedes Rätsel hat genau eine Lösung – kein Raten, keine Werbung.",
+  "description": "Klassisches Sudoku in drei Stufen. Jedes Rätsel wird so erzeugt, dass es genau eine Lösung hat – kein Raten, keine Werbung.\n\n• Drei Schwierigkeitsstufen: Leicht, Mittel, Schwer\n• Jedes Rätsel wird beim Erzeugen auf genau eine Lösung geprüft\n• Notizen, Rückgängig und Hinweise\n• Doppelte Zahlen in Zeile, Spalte oder Block werden rot markiert – die Lösung wird nicht ungefragt verraten\n• Dein Spiel wird nach jedem Zug gespeichert, auch die Zeit läuft nach einer Pause dort weiter\n• Statistik mit gelösten Rätseln und Bestzeiten pro Stufe\n• Hell- und Dunkelmodus, ohne Konto, ohne Internet, ohne Werbung",
+  "category": "GAMES",
+  "subcategory": "GAMES_PUZZLE",
+  "copyright": "2026 Andrej Uvalic",
+  "supportUrl": "https://andiisharp.github.io/lumero-apps/sudoku-support.html",
+  "privacyUrl": "https://andiisharp.github.io/lumero-apps/sudoku-datenschutz.html",
+  "marketingUrl": "https://andiisharp.github.io/lumero-apps/",
+  "reviewNotes": "Offline-App ohne Anmeldung, keine Käufe, keine Werbung. Prüfpfad: \"Leicht\" -> leeres Feld antippen -> Zahl wählen -> \"Hinweis\" füllt ein Feld korrekt; \"Notizen\" schaltet den Notizmodus um; Tab \"Statistik\". Demo-Video der Bedienung im iPhone-Simulator: https://andiisharp.github.io/lumero-apps/videos/sudoku-demo.mp4",
+  "screenshotDisplay": "APP_IPHONE_67"
+}
