@@ -1,0 +1,19 @@
+{
+  "bundleId": "de.lumero.vokabeln",
+  "slug": "vokabeltrainer",
+  "version": "1.1.0",
+  "locale": "de-DE",
+  "name": "Lumero Vokabeln",
+  "subtitle": "Karteikarten mit Wiederholung",
+  "keywords": "vokabeln,vokabeltrainer,karteikarten,englisch,lernen,sprache,wiederholung,abfrage,schule,offline",
+  "promo": "Eigene Vokabeln anlegen und in wachsenden Abständen wiederholen – als Karteikarte oder zum Eintippen. Offline und ohne Werbung.",
+  "description": "Lumero Vokabeln ist ein schlichter Vokabeltrainer für deine eigenen Wörter.\n\n• Vokabeln für beliebige Sprachen anlegen, mit Thema und mehreren Übersetzungen\n• Abfrage als Karteikarte (Nochmal / Gewusst / Leicht) oder zum Eintippen\n• Beide Richtungen: Wort → Übersetzung oder umgekehrt\n• Tolerante Prüfung: Groß-/Kleinschreibung, Satzzeichen und Artikel sind egal, ein Tippfehler in längeren Wörtern zählt\n• Wiederholung in wachsenden Abständen (1, 3, 7, 14 … Tage), Vergessenes kommt in derselben Runde wieder\n• Fortschritt: neu, am Lernen, sicher, gemeistert – und was in den nächsten Tagen fällig ist\n• Startpaket mit 20 englischen Grundwörtern\n\nKein Konto, kein Internet, keine Werbung. Alles bleibt auf deinem Gerät.",
+  "category": "EDUCATION",
+  "subcategory": null,
+  "copyright": "2026 Andrej Uvalic",
+  "supportUrl": "https://andiisharp.github.io/lumero-apps/vokabeln-support.html",
+  "privacyUrl": "https://andiisharp.github.io/lumero-apps/vokabeln-datenschutz.html",
+  "marketingUrl": "https://andiisharp.github.io/lumero-apps/",
+  "reviewNotes": "Offline-App ohne Anmeldung, keine Käufe, keine Werbung. Prüfpfad: Tab \"Vokabeln\" -> \"20 Wörter laden\" -> Tab \"Lernen\" -> \"Lernen starten\" -> \"Aufdecken\" -> \"Gewusst\". Demo-Video: https://andiisharp.github.io/lumero-apps/videos/vokabeln-demo.mp4",
+  "screenshotDisplay": "APP_IPHONE_67"
+}

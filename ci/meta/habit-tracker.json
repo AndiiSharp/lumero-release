@@ -1,0 +1,19 @@
+{
+  "bundleId": "de.lumero.gewohnheiten",
+  "slug": "habit-tracker",
+  "version": "1.1.0",
+  "locale": "de-DE",
+  "name": "Lumero Gewohnheiten",
+  "subtitle": "Routinen abhaken, Serien sehen",
+  "keywords": "gewohnheiten,habit,tracker,routine,streak,serie,ziele,täglich,wöchentlich,abhaken,offline",
+  "promo": "Ein Tipp pro Tag: Gewohnheit abhaken, Serie wachsen sehen. Ohne Konto, ohne Werbung, alles bleibt auf deinem iPhone.",
+  "description": "Lumero Gewohnheiten hilft dir, kleine Routinen durchzuhalten – mit einem Tipp pro Tag.\n\n• Gewohnheiten täglich oder einmal pro Woche abhaken\n• Wochenleiste: vergessene Tage der letzten Woche mit einem Tipp nachtragen\n• Aktuelle Serie, Rekord und Quote der letzten 30 Tage\n• Monatskalender pro Gewohnheit, Tage nachtragen oder entfernen\n• Übersicht der letzten vier Wochen für alle Gewohnheiten\n• Eigene Farben, Vorschläge zum schnellen Start\n• Hell- und Dunkelmodus, große Bedienflächen, VoiceOver-Beschriftungen\n\nKein Konto, kein Internet, keine Werbung, keine Analyse. Deine Daten bleiben auf deinem Gerät.",
+  "category": "HEALTH_AND_FITNESS",
+  "subcategory": null,
+  "copyright": "2026 Andrej Uvalic",
+  "supportUrl": "https://andiisharp.github.io/lumero-apps/gewohnheiten-support.html",
+  "privacyUrl": "https://andiisharp.github.io/lumero-apps/gewohnheiten-datenschutz.html",
+  "marketingUrl": "https://andiisharp.github.io/lumero-apps/",
+  "reviewNotes": "Offline-App ohne Anmeldung, keine Käufe, keine Werbung. Prüfpfad: Tab \"Heute\" -> Vorschlag \"Wasser trinken\" antippen -> runden Haken antippen (Serie erscheint) -> Gewohnheit antippen öffnet Kalender und Statistik. Demo-Video: https://andiisharp.github.io/lumero-apps/videos/gewohnheiten-demo.mp4",
+  "screenshotDisplay": "APP_IPHONE_67"
+}

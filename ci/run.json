@@ -1,1 +1,1 @@
-{"bundles":[],"build":["sudoku","einheitenrechner"],"upload":true,"store":[]}
+{"bundles":["habit-tracker","vokabeltrainer","notiz-journal"],"build":[],"upload":false,"store":[]}
