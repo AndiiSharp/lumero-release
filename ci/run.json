@@ -1,1 +1,1 @@
-{"bundles":[],"build":[],"upload":false,"store":[["pricing","notiz-journal"],["pricing","rezeptverwaltung"],["pricing","blockpuzzle"],["submit","notiz-journal"],["submit","rezeptverwaltung"],["submit","blockpuzzle"],["status","notiz-journal"],["status","rezeptverwaltung"],["status","blockpuzzle"]]}
+{"bundles":["memory","solitaer-sammlung"],"build":[],"upload":false,"store":[]}

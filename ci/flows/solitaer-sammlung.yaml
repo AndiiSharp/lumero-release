@@ -1,0 +1,20 @@
+appId: de.lumero.patience
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Stapel, .*"
+    timeout: 60000
+- takeScreenshot: 01-tisch
+- tapOn: "Stapel, .*"
+- tapOn: { text: "Ablage: .*", optional: true }
+- tapOn: "Stapel, .*"
+- tapOn: { text: "Spalte 7: .*", optional: true }
+- tapOn: { text: "Spalte 6: .*", optional: true }
+- tapOn: "Stapel, .*"
+- takeScreenshot: 02-spiel
+- tapOn: { text: "Rückgängig", optional: true }
+- tapOn: "3 Karten ziehen"
+- takeScreenshot: 03-optionen
+- tapOn: "1 Karte ziehen"
+- assertVisible: "Neues Spiel"

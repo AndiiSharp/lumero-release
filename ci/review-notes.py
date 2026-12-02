@@ -53,6 +53,17 @@ APPS = {
         "3. How to use: Launch the app, tap one of the three pieces below the board, then tap a free cell on the board to "
         "place it. Full rows/columns are cleared and score points. The game ends when no piece fits; \"Nochmal spielen\" or "
         "\"Neu\" starts a new game. The game is saved automatically."),
+    "memory": ("paare-demo.mp4",
+        "2. Purpose and audience: Lumero Paare is the classic offline memory (concentration) card game for children, adults "
+        "and seniors who want to train their memory. Three levels with 6, 8 or 10 pairs.\n\n"
+        "3. How to use: Launch the app, choose \"Leicht\", \"Mittel\" or \"Schwer\", tap two cards to turn them over; equal pictures "
+        "stay open, others turn back. Moves and time are counted; tab \"Bestwerte\" shows the best results per level."),
+    "solitaer-sammlung": ("patience-demo.mp4",
+        "2. Purpose and audience: Lumero Patience is the classic Klondike solitaire card game for adults who enjoy a calm "
+        "single-player card game. No gambling, no betting, no virtual currency.\n\n"
+        "3. How to use: Launch the app; a game is dealt automatically. Tap the stock (top left) to turn cards, tap any face-up "
+        "card to move it automatically to the best valid place. \"↶\" undoes, \"Neu\" deals a new game, the buttons at the bottom "
+        "switch between drawing 1 or 3 cards. \"Automatisch beenden\" appears when all cards are face up."),
     "rezeptverwaltung": ("rezepte-demo.mp4",
         "2. Purpose and audience: Lumero Rezepte is a personal cookbook for home cooks. It scales ingredient amounts to the number "
         "of servings, shows a large step-by-step cooking mode and builds a shopping list.\n\n"

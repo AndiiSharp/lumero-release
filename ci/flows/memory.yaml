@@ -1,0 +1,22 @@
+appId: de.lumero.paare
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Leicht, 6 Paare"
+    timeout: 60000
+- takeScreenshot: 03-stufen
+- tapOn: "Leicht, 6 Paare"
+- tapOn: "Karte 1: verdeckt"
+- tapOn: "Karte 2: .*"
+- takeScreenshot: 01-spiel
+- tapOn: { text: "Karte 3: verdeckt", optional: true }
+- tapOn: { text: "Karte 4: .*", optional: true }
+- tapOn: { text: "Karte 5: verdeckt", optional: true }
+- tapOn: { text: "Karte 6: .*", optional: true }
+- tapOn: { text: "Karte 7: verdeckt", optional: true }
+- tapOn: { text: "Karte 8: .*", optional: true }
+- takeScreenshot: 02-weiter
+- tapOn: "Bestwerte, tab.*"
+- tapOn: "Spiel, tab.*"
+- assertVisible: ".*Paaren gefunden"
