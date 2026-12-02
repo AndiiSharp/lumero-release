@@ -312,7 +312,8 @@ def cmd_submit(metafile):
     app = app_of(m)
     v = editable_version(app["id"], m["version"])
     subs = get_all(f"/v1/reviewSubmissions?filter[app]={app['id']}&filter[platform]=IOS")
-    sub = next((s for s in subs if s["attributes"]["state"] in ("READY_FOR_REVIEW",)), None)
+    # an earlier submission that Apple answered with questions ("UNRESOLVED_ISSUES") is resubmitted as is
+    sub = next((s for s in subs if s["attributes"]["state"] in ("READY_FOR_REVIEW", "UNRESOLVED_ISSUES")), None)
     if not sub:
         sub = req("POST", "/v1/reviewSubmissions", {"data": {"type": "reviewSubmissions", "attributes": {"platform": "IOS"},
             "relationships": {"app": {"data": {"type": "apps", "id": app["id"]}}}}})["data"]

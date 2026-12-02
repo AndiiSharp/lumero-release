@@ -83,6 +83,10 @@ jobs:
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        if: needs.plan.outputs.build != '[]'
+        with:
+          path: built
       - run: pip install -q pyjwt cryptography
       - name: App Store Connect actions
         env:
@@ -95,7 +99,7 @@ jobs:
             [ "$arg" = "run" ] && arg="${{ github.run_number }}"
             echo "=== $cmd $slug $arg"
             case "$cmd" in
-              setup) python3 ci/asc.py setup ci/meta/$slug.json ci/shots/$slug ;;
+              setup) shots=ci/shots/$slug; [ -d "$shots" ] || shots=built/out-$slug/store-shots; ls "$shots"; python3 ci/asc.py setup ci/meta/$slug.json "$shots" ;;
               attach) python3 ci/asc.py attach ci/meta/$slug.json "$arg" ;;
               submit) python3 ci/asc.py submit ci/meta/$slug.json ;;
               status) python3 ci/asc.py status ci/meta/$slug.json ;;
