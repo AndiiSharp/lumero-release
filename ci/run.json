@@ -1,1 +1,1 @@
-{"bundles":["memory","solitaer-sammlung"],"build":[],"upload":false,"store":[]}
+{"bundles":[],"build":["memory","solitaer-sammlung"],"upload":true,"store":[["pricing","memory"],["pricing","solitaer-sammlung"],["setup","memory"],["setup","solitaer-sammlung"],["attach","memory","run"],["attach","solitaer-sammlung","run"],["submit","memory"],["submit","solitaer-sammlung"],["status","memory"],["status","solitaer-sammlung"]]}
