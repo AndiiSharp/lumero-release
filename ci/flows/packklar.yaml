@@ -1,0 +1,71 @@
+appId: de.lumvero.packklar
+# Reference scenario: one package, two items, rename after check (QA06), blocked finish (QA05), finish twice (QA04), restart (QA07/10).
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Noch keine Pakete"
+    timeout: 60000
+- takeScreenshot: i01-start-leer
+- tapOn:
+    id: new-package
+- tapOn:
+    id: item-0
+- inputText: "Mario Kart 7 mit OVP"
+- hideKeyboard
+- tapOn:
+    id: add-item
+- tapOn:
+    id: item-1
+- inputText: "Pokemon Yahtzee Junior"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: create
+- tapOn:
+    id: create
+- extendedWaitUntil:
+    visible: ".*0 von 2 abgehakt.*"
+    timeout: 15000
+- assertVisible: ".*2 Artikel sind noch nicht abgehakt.*"
+- takeScreenshot: i02-paket-angelegt
+# QA06: rename a checked item, end editing directly
+- tapOn:
+    id: check-0
+- assertVisible: ".*1 von 2 abgehakt.*"
+- tapOn: "Inhalt bearbeiten"
+- tapOn: ".*Artikel 1 umbenennen.*"
+- eraseText: 40
+- inputText: "Mario Kart 7 ohne OVP"
+- tapOn: "Bearbeiten beenden"
+- assertVisible: ".*0 von 2 abgehakt.*"
+- assertVisible: ".*Mario Kart 7 ohne OVP.*"
+- takeScreenshot: i03-umbenannt
+# finish
+- tapOn:
+    id: check-0
+- tapOn:
+    id: check-1
+- tapOn:
+    id: label-check
+- scrollUntilVisible:
+    element:
+      id: finish
+- tapOn:
+    id: finish
+- tapOn:
+    id: finish
+    optional: true
+- scrollUntilVisible:
+    element:
+      text: ".*Nicht als versendet oder zugestellt markiert.*"
+    direction: UP
+- takeScreenshot: i04-gepackt
+# restart: state must survive
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: ".*Gepackt \\(1\\).*"
+    timeout: 30000
+- assertVisible: ".*Mario Kart 7 ohne OVP.*"
+- takeScreenshot: i05-nach-neustart
