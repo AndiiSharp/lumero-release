@@ -78,7 +78,7 @@ jobs:
             !out/${{ matrix.app }}/export/*.ipa
   store:
     needs: [plan, build]
-    if: always() && needs.plan.outputs.store != '[]' && needs.build.result != 'failure'
+    if: always() && needs.plan.outputs.store != '[]' && needs.build.result != 'cancelled'
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
@@ -97,6 +97,10 @@ jobs:
           jq -c '.store[]' ci/run.json | while read -r a; do
             cmd=$(echo "$a" | jq -r '.[0]'); slug=$(echo "$a" | jq -r '.[1]'); arg=$(echo "$a" | jq -r '.[2] // empty')
             [ "$arg" = "run" ] && arg="${{ github.run_number }}"
+            # apps built in this run only continue if their guided test passed and the upload worked
+            if jq -e --arg s "$slug" '.build | index($s)' ci/run.json > /dev/null && [ "$cmd" != "pricing" ]; then
+              if ! grep -qs UPLOADED "built/out-$slug/test-result.txt"; then echo "SKIP $cmd $slug (build/test/upload failed in this run)"; continue; fi
+            fi
             echo "=== $cmd $slug $arg"
             case "$cmd" in
               setup) shots=ci/shots/$slug; [ -d "$shots" ] || shots=built/out-$slug/store-shots; ls "$shots"; python3 ci/asc.py setup ci/meta/$slug.json "$shots" ;;

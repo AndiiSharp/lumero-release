@@ -1,1 +1,1 @@
-{"bundles":["blockpuzzle"],"build":[],"upload":false,"store":[]}
+{"bundles":[],"build":["notiz-journal","rezeptverwaltung","blockpuzzle"],"upload":true,"store":[["pricing","notiz-journal"],["pricing","rezeptverwaltung"],["pricing","blockpuzzle"],["setup","notiz-journal"],["setup","rezeptverwaltung"],["setup","blockpuzzle"],["attach","notiz-journal","run"],["attach","rezeptverwaltung","run"],["attach","blockpuzzle","run"],["submit","notiz-journal"],["submit","rezeptverwaltung"],["submit","blockpuzzle"]]}
