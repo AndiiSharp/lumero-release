@@ -1,0 +1,98 @@
+appId: de.lumvero.packklar
+# Abnahme d): replace receipt, share text preview (only chosen content), delete cancel + confirm, other package intact.
+---
+- launchApp
+- extendedWaitUntil:
+    visible: ".*Puzzle 1000 Teile, vollständig.*"
+    timeout: 90000
+- tapOn: ".*Puzzle 1000 Teile, vollständig.*"
+- scrollUntilVisible:
+    element:
+      id: receipt-library
+- assertVisible: "Beleg ersetzen \\(aus Fotos\\)"
+- tapOn:
+    id: receipt-library
+- tapOn: "Weiter"
+- extendedWaitUntil:
+    visible: "(Photos|Fotos|Cancel|Abbrechen)"
+    timeout: 30000
+- runFlow:
+    when:
+      visible: ".*(Photo|Foto).*2026.*"
+    commands:
+      - tapOn:
+          text: ".*(Photo|Foto).*2026.*"
+          index: 0
+- runFlow:
+    when:
+      visible: "(Photos|Fotos)"
+    commands:
+      - tapOn:
+          point: "17%,22%"
+- extendedWaitUntil:
+    visible: "Beleg abgelegt."
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      text: ".*Abgelegt am.*"
+- takeScreenshot: i08-beleg-ersetzt
+# share: preview shows exactly the text, no photos
+- scrollUntilVisible:
+    element:
+      text: "Packnotiz als Text teilen"
+- tapOn: "Packnotiz als Text teilen"
+- assertVisible: "Das wird geteilt"
+- assertVisible: ".*Nur dieser Text, keine Fotos.*"
+- assertVisible: ".*Persönliche Packnotiz, kein Versandnachweis\\..*"
+- takeScreenshot: i09-teilen-vorschau
+- tapOn: "Text teilen"
+- waitForAnimationToEnd
+- takeScreenshot: i10-system-teilen
+- runFlow:
+    when:
+      visible: "(Close|Schließen)"
+    commands:
+      - tapOn: "(Close|Schließen)"
+- runFlow:
+    when:
+      notVisible: "Paket löschen"
+    commands:
+      - swipe:
+          direction: DOWN
+# delete package 2: cancel, then confirm
+- tapOn:
+    id: nav-back
+- extendedWaitUntil:
+    visible: ".*Kinderbuch Bauernhof.*"
+    timeout: 15000
+- tapOn: ".*Kinderbuch Bauernhof.*"
+- scrollUntilVisible:
+    element:
+      text: "Paket löschen"
+- tapOn: "Paket löschen"
+- assertVisible: "Paket löschen?"
+- assertVisible: ".*Andere Pakete bleiben unverändert.*"
+- takeScreenshot: i11-loeschen-dialog
+- tapOn: "Abbrechen"
+- assertVisible: ".*Malstifte 24 Farben.*"
+- scrollUntilVisible:
+    element:
+      text: "Paket löschen"
+- tapOn: "Paket löschen"
+- tapOn: "Löschen"
+- extendedWaitUntil:
+    visible: ".*Gepackt \\(1\\).*"
+    timeout: 15000
+- assertNotVisible: ".*Kinderbuch Bauernhof.*"
+- assertVisible: ".*Puzzle 1000 Teile, vollständig.*"
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: ".*Puzzle 1000 Teile, vollständig.*"
+    timeout: 60000
+- assertNotVisible: ".*Kinderbuch Bauernhof.*"
+- tapOn: ".*Puzzle 1000 Teile, vollständig.*"
+- scrollUntilVisible:
+    element:
+      text: ".*Abgelegt am.*"
+- takeScreenshot: i12-nach-loeschen-anderes-paket-intakt

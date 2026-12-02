@@ -1,23 +1,25 @@
 appId: de.lumvero.packklar
-# Reference scenario: one package, two items, rename after check (QA06), blocked finish (QA05), finish twice (QA04), restart (QA07/10).
+# Abnahme a) + b): fresh start, package 1 (2 items) packed, rename after check (QA06), package 2 left open, restart.
+# Demo data only (no brands, no addresses, no tracking codes).
 ---
 - launchApp:
     clearState: true
 - extendedWaitUntil:
     visible: "Noch keine Pakete"
-    timeout: 60000
+    timeout: 90000
 - takeScreenshot: i01-start-leer
+# package 1
 - tapOn:
     id: new-package
 - tapOn:
     id: item-0
-- inputText: "Mario Kart 7 mit OVP"
+- inputText: "Puzzle 1000 Teile"
 - hideKeyboard
 - tapOn:
     id: add-item
 - tapOn:
     id: item-1
-- inputText: "Pokemon Yahtzee Junior"
+- inputText: "Holzeisenbahn mit Brücke"
 - hideKeyboard
 - scrollUntilVisible:
     element:
@@ -28,26 +30,27 @@ appId: de.lumvero.packklar
     visible: ".*0 von 2 abgehakt.*"
     timeout: 15000
 - assertVisible: ".*2 Artikel sind noch nicht abgehakt.*"
-- takeScreenshot: i02-paket-angelegt
-# QA06: rename a checked item, end editing directly
+- assertVisible: ".*Etikett noch nicht abgeglichen.*"
+# QA06: rename a checked item, end editing directly -> renamed and open again
 - tapOn:
     id: check-0
 - assertVisible: ".*1 von 2 abgehakt.*"
 - tapOn: "Inhalt bearbeiten"
 - tapOn: ".*Artikel 1 umbenennen.*"
 - eraseText: 40
-- inputText: "Mario Kart 7 ohne OVP"
+- inputText: "Puzzle 1000 Teile, vollständig"
 - tapOn: "Bearbeiten beenden"
 - assertVisible: ".*0 von 2 abgehakt.*"
-- assertVisible: ".*Mario Kart 7 ohne OVP.*"
-- takeScreenshot: i03-umbenannt
-# finish
+- assertVisible: ".*Puzzle 1000 Teile, vollständig.*"
 - tapOn:
     id: check-0
+- takeScreenshot: store-1-was-gehoert-ins-paket
 - tapOn:
     id: check-1
 - tapOn:
     id: label-check
+- assertVisible: ".*Alles abgehakt und Etikett abgeglichen.*"
+- takeScreenshot: store-2-etikett-selbst-abgleichen
 - scrollUntilVisible:
     element:
       id: finish
@@ -60,12 +63,54 @@ appId: de.lumvero.packklar
     element:
       text: ".*Nicht als versendet oder zugestellt markiert.*"
     direction: UP
-- takeScreenshot: i04-gepackt
-# restart: state must survive
+- takeScreenshot: i02-gepackt
+# package 2, left open (partly checked)
+- tapOn:
+    id: nav-back
+- extendedWaitUntil:
+    visible: ".*Gepackt \\(1\\).*"
+    timeout: 10000
+- tapOn:
+    id: new-package
+- tapOn:
+    id: item-0
+- inputText: "Kinderbuch Bauernhof"
+- hideKeyboard
+- tapOn:
+    id: add-item
+- tapOn:
+    id: item-1
+- inputText: "Malstifte 24 Farben"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: create
+- tapOn:
+    id: create
+- extendedWaitUntil:
+    visible: ".*0 von 2 abgehakt.*"
+    timeout: 15000
+- tapOn:
+    id: check-0
+- assertVisible: ".*1 von 2 abgehakt.*"
+# b) restart: both packages, items and status stay separate
 - stopApp
 - launchApp
 - extendedWaitUntil:
     visible: ".*Gepackt \\(1\\).*"
-    timeout: 30000
-- assertVisible: ".*Mario Kart 7 ohne OVP.*"
-- takeScreenshot: i05-nach-neustart
+    timeout: 60000
+- assertVisible: "Wird gerade gepackt"
+- assertVisible: ".*Kinderbuch Bauernhof.*1 von 2 abgehakt.*"
+- assertVisible: ".*Puzzle 1000 Teile, vollständig.*"
+- takeScreenshot: i03-nach-neustart-uebersicht
+- tapOn: ".*Puzzle 1000 Teile, vollständig.*"
+- assertVisible: ".*Holzeisenbahn mit Brücke.*"
+- assertVisible: ".*Fertig gepackt am.*"
+- assertNotVisible: ".*Malstifte.*"
+- tapOn:
+    id: nav-back
+- tapOn: ".*Kinderbuch Bauernhof.*"
+- assertVisible: ".*1 von 2 abgehakt.*"
+- assertVisible: ".*Malstifte 24 Farben.*"
+- assertNotVisible: ".*Holzeisenbahn.*"
+- takeScreenshot: i04-paket2-nach-neustart

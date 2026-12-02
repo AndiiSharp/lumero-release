@@ -1,0 +1,72 @@
+appId: de.lumvero.packklar
+# Abnahme c): camera denied (simctl privacy revoke) / not available in simulator -> packing stays usable.
+# Receipt from the system photo picker (demo image added with simctl addmedia), restart, receipt still there.
+---
+- launchApp
+- extendedWaitUntil:
+    visible: ".*Kinderbuch Bauernhof.*"
+    timeout: 90000
+- tapOn: ".*Kinderbuch Bauernhof.*"
+- scrollUntilVisible:
+    element:
+      id: content-photo
+- tapOn:
+    id: content-photo
+- extendedWaitUntil:
+    visible: "(Kein Kamerazugriff\\.|Foto nicht gespeichert\\.|Kein Foto aufgenommen\\.)"
+    timeout: 20000
+- takeScreenshot: i05-kamera-verweigert
+- scrollUntilVisible:
+    element:
+      id: check-1
+    direction: UP
+- tapOn:
+    id: check-1
+- assertVisible: ".*2 von 2 abgehakt.*"
+- tapOn:
+    id: nav-back
+# receipt for the packed package
+- tapOn: ".*Puzzle 1000 Teile, vollständig.*"
+- scrollUntilVisible:
+    element:
+      id: receipt-library
+- tapOn:
+    id: receipt-library
+- assertVisible: "Vor dem Foto"
+- tapOn: "Weiter"
+- extendedWaitUntil:
+    visible: "(Photos|Fotos|Cancel|Abbrechen)"
+    timeout: 30000
+- takeScreenshot: i06-system-fotoauswahl
+- runFlow:
+    when:
+      visible: ".*(Photo|Foto).*2026.*"
+    commands:
+      - tapOn:
+          text: ".*(Photo|Foto).*2026.*"
+          index: 0
+- runFlow:
+    when:
+      visible: "(Photos|Fotos)"
+    commands:
+      - tapOn:
+          point: "17%,22%"
+- extendedWaitUntil:
+    visible: "Beleg abgelegt."
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      text: ".*Abgelegt am.*"
+- takeScreenshot: store-3-beleg-beim-paket
+# restart: receipt found again in 2 taps (package, then visible on the package screen)
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: ".*Puzzle 1000 Teile, vollständig.*"
+    timeout: 60000
+- tapOn: ".*Puzzle 1000 Teile, vollständig.*"
+- scrollUntilVisible:
+    element:
+      text: ".*Abgelegt am.*"
+- assertVisible: ".*Einlieferungsbeleg.*"
+- takeScreenshot: i07-beleg-nach-neustart

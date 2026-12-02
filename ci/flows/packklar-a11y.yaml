@@ -1,18 +1,31 @@
 appId: de.lumvero.packklar
-# Dark mode + accessibility-extra-large text on the data left by packklar.yaml (QA14). Screenshots only, plus basic reachability.
+# Abnahme e): dark mode + accessibility-extra-large text; main actions reachable by their accessibility labels.
 ---
 - launchApp
 - extendedWaitUntil:
-    visible: ".*Mario Kart 7 ohne OVP.*"
-    timeout: 60000
-- takeScreenshot: i06-dunkel-gross-uebersicht
-- tapOn: ".*Mario Kart 7 ohne OVP.*"
-- extendedWaitUntil:
-    visible: ".*Pokemon Yahtzee Junior.*"
-    timeout: 15000
-- takeScreenshot: i07-dunkel-gross-paket
+    visible: ".*Puzzle 1000 Teile, vollständig.*"
+    timeout: 90000
+- assertVisible: "Paket anlegen"
+- takeScreenshot: i13-xxl-dunkel-uebersicht
+- tapOn:
+    id: new-package
+- tapOn:
+    id: item-0
+- inputText: "Test"
+- takeScreenshot: i14-xxl-dunkel-tastatur
+- hideKeyboard
 - scrollUntilVisible:
     element:
-      text: ".*Paket löschen.*"
-    timeout: 30000
-- takeScreenshot: i08-dunkel-gross-ende
+      id: create
+- assertVisible:
+    id: create
+- tapOn:
+    id: nav-back
+- tapOn: ".*Puzzle 1000 Teile, vollständig.*"
+- assertVisible: ".*Holzeisenbahn mit Brücke.*"
+- takeScreenshot: i15-xxl-dunkel-paket
+- scrollUntilVisible:
+    element:
+      text: "Paket löschen"
+    timeout: 60000
+- takeScreenshot: i16-xxl-dunkel-ende

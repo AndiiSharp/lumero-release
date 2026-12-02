@@ -1,0 +1,20 @@
+{
+  "bundleId": "de.lumvero.packklar",
+  "slug": "packklar",
+  "version": "1.0.0",
+  "locale": "de-DE",
+  "name": "Lumvero Packklar",
+  "subtitle": "Packliste & Versandbeleg",
+  "keywords": "paket,checkliste,einlieferungsbeleg,paketinhalt,abhaken,etikett,verkäufer,versenden,offline,foto",
+  "promo": "Pro Paket abhaken, was hineingehört, das Etikett selbst abgleichen und den Einlieferungsbeleg später beim richtigen Paket wiederfinden. Ohne Konto, offline.",
+  "description": "Du verschickst mehrere Verkäufe und willst beim Packen nichts verwechseln? Mit Lumvero Packklar hakst du Artikel pro Paket ab, hältst deinen manuellen Etikettenabgleich fest und findest deinen Einlieferungsbeleg später beim passenden Paket wieder.\n\nSo funktioniert es:\n• Paket anlegen: ein Artikel pro Zeile, optional mit kurzer Referenz und Plattform-Hinweis\n• Beim Packen jeden Artikel abhaken\n• Etikett selbst mit deinem Auftrag abgleichen und abhaken – die App liest keine Etiketten aus\n• Packen abschließen: erst möglich, wenn alles abgehakt ist; die App zeigt, was noch fehlt\n• Optional ein Foto vom Inhalt aufnehmen und später den Einlieferungsbeleg beim Paket ablegen\n• Mehrere Pakete parallel, sauber getrennt: wird gepackt, offen, gepackt\n• Packnotiz oder ein einzelnes Foto bewusst über das Teilen-Menü weitergeben\n\n„Gepackt“ heißt: von dir fertig gepackt – nicht versendet oder zugestellt. Die App verfolgt keine Sendungen und druckt keine Etiketten. Fotos und Belege sind deine persönliche Dokumentation, kein automatisch anerkannter Versandnachweis.\n\nKostenlos, ohne Konto, ohne Werbung und offline nutzbar. Pakete und Fotos bleiben im App-Speicher auf deinem Gerät. Hell- und Dunkelmodus, große Schrift und VoiceOver-Beschriftungen.",
+  "category": "PRODUCTIVITY",
+  "subcategory": null,
+  "copyright": "2026 Andrej Uvalic",
+  "supportUrl": "https://andiisharp.github.io/lumero-apps/packklar-support.html",
+  "privacyUrl": "https://andiisharp.github.io/lumero-apps/packklar-datenschutz.html",
+  "marketingUrl": "https://andiisharp.github.io/lumero-apps/",
+  "screenshotDisplay": "APP_IPHONE_67",
+  "releaseType": "MANUAL",
+  "territories": ["DEU", "AUT", "CHE", "LUX", "LIE"]
+}
