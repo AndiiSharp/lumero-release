@@ -1,0 +1,32 @@
+appId: de.lumero.rechner
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "ist gleich"
+    timeout: 60000
+- tapOn: "2"
+- tapOn: "plus"
+- tapOn: "3"
+- tapOn: "mal"
+- tapOn: "4"
+- takeScreenshot: 02-vorschau
+- tapOn: "ist gleich"
+- assertVisible: "Ergebnis 14"
+- tapOn: "Sinus"
+- tapOn: "3"
+- tapOn: "0"
+- tapOn: "Klammer zu"
+- tapOn: "plus"
+- tapOn: "Wurzel"
+- tapOn: "1"
+- tapOn: "6"
+- tapOn: "Klammer zu"
+- tapOn: "ist gleich"
+- assertVisible: "Ergebnis 4,5"
+- takeScreenshot: 01-ergebnis
+- tapOn: "Verlauf, tab.*"
+- waitForAnimationToEnd
+- takeScreenshot: 03-verlauf
+- tapOn: "Rechner, tab.*"
+- assertVisible: "ist gleich"

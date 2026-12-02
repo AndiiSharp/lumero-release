@@ -1,1 +1,1 @@
-{"bundles":[],"build":["memory","mahjong","solitaer-sammlung"],"upload":true,"store":[["pricing","memory"],["pricing","mahjong"],["setup","memory"],["setup","mahjong"],["setup","solitaer-sammlung"],["cancel","solitaer-sammlung"],["attach","memory","run"],["attach","mahjong","run"],["attach","solitaer-sammlung","run"],["submit","memory"],["submit","mahjong"],["submit","solitaer-sammlung"],["status","memory"],["status","mahjong"],["status","solitaer-sammlung"]]}
+{"bundles":["wissenschaftlicher-rechner"],"build":[],"upload":false,"store":[]}

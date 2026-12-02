@@ -70,6 +70,12 @@ APPS = {
         "3. How to use: Launch the app; a pyramid is dealt. Tap two equal free tiles (nothing on top, left or right side "
         "open) to remove them. \"Tipp\" highlights a free pair, \"Zurück\" undoes, \"Mischen\" re-deals the remaining tiles, "
         "\"Neu\" starts a new game."),
+    "wissenschaftlicher-rechner": ("rechner-demo.mp4",
+        "2. Purpose and audience: Lumero Rechner is an offline scientific calculator for students and adults "
+        "(operator precedence, brackets, powers, trigonometry in degrees or radians, ln/log, roots, factorial, history).\n\n"
+        "3. How to use: Launch the app and type an expression with the keys, e.g. 2 + 3 × 4, then \"=\" (result 14). "
+        "DEG/RAD switches the angle unit, \"Ans\" inserts the last result, tab \"Verlauf\" lists previous calculations "
+        "(tap to reuse). Expressions are parsed by our own parser; nothing is executed as code."),
     "rezeptverwaltung": ("rezepte-demo.mp4",
         "2. Purpose and audience: Lumero Rezepte is a personal cookbook for home cooks. It scales ingredient amounts to the number "
         "of servings, shows a large step-by-step cooking mode and builds a shopping list.\n\n"

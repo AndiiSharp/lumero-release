@@ -1,0 +1,1 @@
+- wissenschaftlicher-rechner spec: App wurde implementiert mit verbesserten deutschen Texten, Seed-Beispielen, Leer-Zuständen und stimmigen Farben/Icons
