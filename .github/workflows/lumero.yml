@@ -110,5 +110,6 @@ jobs:
               pricing) python3 ci/asc.py pricing ci/meta/$slug.json ;;
               nochina) python3 ci/asc.py nochina ci/meta/$slug.json ;;
               cancel) python3 ci/asc.py cancel ci/meta/$slug.json ;;
+              lumvero) python3 ci/lumvero_fix.py "$slug" ;;
             esac
           done
