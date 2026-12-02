@@ -39,6 +39,7 @@ def fix_text(s, lang):
     name = NAMES.get(lang[:2], 'Wendesteine')
     s = re.sub(r'(?i)\breversi\b', name, s)
     s = re.sub(r'(?i)\bothello\b', name, s)
+    s = re.sub(r'\b86\b', '84', s)  # the iOS build has 84 games (Blackjack, Nain Jaune removed)
     return s
 
 
@@ -50,7 +51,7 @@ def main(mode):
     for l in locs:
         at = l['attributes']
         lang = at['locale']
-        hits = {k: at.get(k) for k in ('description', 'keywords', 'promotionalText', 'whatsNew') if at.get(k) and re.search(r'(?i)reversi|othello', at.get(k))}
+        hits = {k: at.get(k) for k in ('description', 'keywords', 'promotionalText', 'whatsNew') if at.get(k) and re.search(r'(?i)reversi|othello|\b86\b', at.get(k))}
         print('loc', lang, 'reversi in', list(hits))
         if mode == 'shots':
             import os, glob
