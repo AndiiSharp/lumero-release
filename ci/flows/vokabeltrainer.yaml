@@ -12,7 +12,7 @@ appId: de.lumero.vokabeln
 - tapOn: "Neue Vokabel"
 - tapOn: "Wort in der Fremdsprache"
 - inputText: "the garden"
-- tapOn: "Übersetzung"
+- tapOn: "z. B. das Haus.*"
 - inputText: "der Garten"
 - tapOn: "Sichern"
 - tapOn: "Lernen, tab.*"

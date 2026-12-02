@@ -24,8 +24,14 @@ appId: de.lumero.rezepte
 - tapOn: "Neues Rezept"
 - tapOn: "Name des Rezepts"
 - inputText: "Pfannkuchen"
-- tapOn: "Zutaten"
+- hideKeyboard:
+    optional: true
+- scrollUntilVisible:
+    element: "200 g Linsen.*"
+- tapOn: "200 g Linsen.*"
 - inputText: "250 g Mehl"
+- hideKeyboard:
+    optional: true
 - tapOn: "Sichern"
 - assertVisible: "Pfannkuchen.*"
 - takeScreenshot: 03-liste
