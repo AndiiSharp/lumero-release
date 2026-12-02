@@ -77,8 +77,10 @@ def cmd_bundle(identifier, name):
     if b:
         print(f"bundle exists {identifier} {b['id']}")
         return
+    # Apple allows only ASCII letters/digits/spaces in the bundle ID description
+    safe = name.replace("ä", "ae").replace("ö", "oe").replace("ü", "ue").replace("Ä", "Ae").replace("Ö", "Oe").replace("Ü", "Ue").replace("ß", "ss")
     d = req("POST", "/v1/bundleIds", {"data": {"type": "bundleIds", "attributes": {
-        "identifier": identifier, "name": name, "platform": "IOS"}}})
+        "identifier": identifier, "name": safe, "platform": "IOS"}}})
     print(f"bundle created {identifier} {d['data']['id']}")
 
 
