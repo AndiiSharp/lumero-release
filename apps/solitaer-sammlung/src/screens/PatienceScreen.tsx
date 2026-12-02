@@ -22,8 +22,8 @@ function CardView({ c, w, h, dim }: { c: Card; w: number; h: number; dim?: boole
 export function PatienceScreen() {
   const t = useTheme();
   const { width } = useWindowDimensions();
-  const [stored, setStored] = useStored<Klondike | null>('lumero:patience:game', null);
-  const [stats, setStats] = useStored<PatienceStats>('lumero:patience:stats', { played: 0, won: 0, bestSeconds: null, bestMoves: null });
+  const [stored, setStored, ready] = useStored<Klondike | null>('lumero:patience:game', null);
+  const [stats, setStats, statsReady] = useStored<PatienceStats>('lumero:patience:stats', { played: 0, won: 0, bestSeconds: null, bestMoves: null });
   const [drawPref, setDrawPref] = useStored<1 | 3>('lumero:patience:draw', 1);
   const [history, setHistory] = useState<Klondike[]>([]);
   const [msg, setMsg] = useState('');
@@ -34,7 +34,8 @@ export function PatienceScreen() {
   const [active, setActive] = useState(true);
   useFocusEffect(useCallback(() => { setFocused(true); return () => setFocused(false); }, []));
   useEffect(() => { const s = AppState.addEventListener('change', (st) => setActive(st === 'active')); return () => s.remove(); }, []);
-  useEffect(() => { if (!g) { setStored(deal(Date.now() % 2147483647, drawPref)); setStats((s) => ({ ...s, played: s.played + 1 })); } }, [!!g]);
+  // only deal once the saved game has been loaded – otherwise a running game would be overwritten on every start
+  useEffect(() => { if (ready && statsReady && !g) { setStored(deal(Date.now() % 2147483647, drawPref)); setStats((s) => ({ ...s, played: s.played + 1 })); } }, [ready, statsReady, !!g]);
   const running = !!g && focused && active && !g.won && g.moves > 0;
   useEffect(() => { if (!running) return; const id = setInterval(() => { const x = latest.current; if (x) setStored({ ...x, seconds: x.seconds + 1 }); }, 1000); return () => clearInterval(id); }, [running]);
   useEffect(() => {

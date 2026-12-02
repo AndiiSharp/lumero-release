@@ -10,8 +10,8 @@ const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2,
 export function StonesScreen() {
   const t = useTheme();
   const { width } = useWindowDimensions();
-  const [stored, setStored] = useStored<Stones | null>('lumero:stones:game', null);
-  const [stats, setStats] = useStored<StonesStats>('lumero:stones:stats', { played: 0, won: 0, bestSeconds: null });
+  const [stored, setStored, ready] = useStored<Stones | null>('lumero:stones:game', null);
+  const [stats, setStats, statsReady] = useStored<StonesStats>('lumero:stones:stats', { played: 0, won: 0, bestSeconds: null });
   const g = isValidStones(stored) ? stored : null;
   const [sel, setSel] = useState<number | null>(null);
   const [hint, setHint] = useState<[number, number] | null>(null);
@@ -23,7 +23,8 @@ export function StonesScreen() {
   const [active, setActive] = useState(true);
   useFocusEffect(useCallback(() => { setFocused(true); return () => setFocused(false); }, []));
   useEffect(() => { const s = AppState.addEventListener('change', (st) => setActive(st === 'active')); return () => s.remove(); }, []);
-  useEffect(() => { if (!g) { setStored(newStones(Date.now() % 2147483647)); setStats((s) => ({ ...s, played: s.played + 1 })); } }, [!!g]);
+  // only deal once the saved game has been loaded – otherwise a running game would be overwritten on every start
+  useEffect(() => { if (ready && statsReady && !g) { setStored(newStones(Date.now() % 2147483647)); setStats((s) => ({ ...s, played: s.played + 1 })); } }, [ready, statsReady, !!g]);
   const running = !!g && focused && active && !g.won && g.moves > 0;
   useEffect(() => { if (!running) return; const id = setInterval(() => { const x = latest.current; if (x) setStored({ ...x, seconds: x.seconds + 1 }); }, 1000); return () => clearInterval(id); }, [running]);
   useEffect(() => {

@@ -375,6 +375,22 @@ def cmd_nochina(metafile):
     print("CHN not found in availability list")
 
 
+def cmd_cancel(metafile):
+    """Withdraw a submission that is still waiting for review (e.g. to replace the build with a fix)."""
+    m = load_meta(metafile)
+    app = app_of(m)
+    for s in get_all(f"/v1/reviewSubmissions?filter[app]={app['id']}&filter[platform]=IOS"):
+        if s["attributes"]["state"] in ("WAITING_FOR_REVIEW", "READY_FOR_REVIEW", "UNRESOLVED_ISSUES"):
+            req("PATCH", f"/v1/reviewSubmissions/{s['id']}", {"data": {"type": "reviewSubmissions", "id": s["id"], "attributes": {"canceled": True}}})
+            print("canceled submission", s["id"], s["attributes"]["state"])
+    for i in range(30):
+        states = [s["attributes"]["state"] for s in get_all(f"/v1/reviewSubmissions?filter[app]={app['id']}&filter[platform]=IOS")]
+        if not any(st in ("CANCELING", "WAITING_FOR_REVIEW") for st in states):
+            break
+        time.sleep(10)
+    print("submission states:", states)
+
+
 def cmd_status(metafile):
     m = load_meta(metafile)
     app = app_of(m)
@@ -385,4 +401,4 @@ def cmd_status(metafile):
 if __name__ == "__main__":
     c, a = sys.argv[1], sys.argv[2:]
     {"bundle": cmd_bundle, "profile": cmd_profile, "setup": cmd_setup, "attach": cmd_attach,
-     "submit": cmd_submit, "status": cmd_status, "pricing": cmd_pricing, "nochina": cmd_nochina}[c](*a)
+     "submit": cmd_submit, "status": cmd_status, "pricing": cmd_pricing, "nochina": cmd_nochina, "cancel": cmd_cancel}[c](*a)
