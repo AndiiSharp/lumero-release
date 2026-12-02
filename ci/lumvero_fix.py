@@ -12,8 +12,10 @@ BUNDLE = 'de.lumvero.boardgames'
 NAMES = {'de': 'Wendesteine', 'en': 'Flip Stones', 'fr': 'Retourne-pions', 'es': 'Volteafichas', 'pl': 'Odwracanki'}
 NOTES = ("Changes in this build (response to the review of November 26 and 30):\n"
          "1. Guideline 2.3.6 / simulated gambling: the iOS build contains no casino or betting game. Blackjack and "
-         "Nain Jaune are not included in the iOS version; no game uses wagers, chips, coins or virtual currency. The age "
-         "rating questionnaire has been corrected accordingly (simulated gambling: none).\n"
+         "Nain Jaune are not included in the iOS version. No game involves wagers, betting or chance-based rewards. The app "
+         "shows in-game coins: they are earned only by playing rounds and can only be spent on hints and fixed-price cosmetic "
+         "unlocks (color themes, mascots). Coins cannot be bought, cashed out, wagered or won by chance; there are no in-app "
+         "purchases. The age rating questionnaire has been corrected accordingly (simulated gambling: none).\n"
          "2. Guideline 5.2.1: the mark \"Reversi\" has been removed from the app (game is now called \"Wendesteine\" / "
          "\"Flip Stones\"), from the description, keywords and promotional text.\n"
          "3. Guideline 2.1(a): the Home, Awards and Profile screens can now be scrolled to the bottom on iPad and iPhone "
@@ -50,6 +52,20 @@ def main(mode):
         lang = at['locale']
         hits = {k: at.get(k) for k in ('description', 'keywords', 'promotionalText', 'whatsNew') if at.get(k) and re.search(r'(?i)reversi|othello', at.get(k))}
         print('loc', lang, 'reversi in', list(hits))
+        if mode == 'shots':
+            import os, glob
+            for s in asc.get_all(f"/v1/appStoreVersionLocalizations/{l['id']}/appScreenshotSets"):
+                t = s['attributes']['screenshotDisplayType']
+                dev = 'iphone' if 'IPHONE' in t else 'ipad' if 'IPAD' in t else None
+                files = sorted(glob.glob(f"ci/shots-lumvero/{lang}/{dev}/*.jpg")) if dev else []
+                if not files:
+                    print('  keep', t); continue
+                for old in asc.get_all(f"/v1/appScreenshotSets/{s['id']}/appScreenshots"):
+                    asc.req('DELETE', f"/v1/appScreenshots/{old['id']}")
+                for p in files:
+                    asc.upload_shot(s['id'], p)
+                print('  replaced', t, len(files))
+            continue
         if mode == 'inspect':
             for s in asc.get_all(f"/v1/appStoreVersionLocalizations/{l['id']}/appScreenshotSets"):
                 for sh in asc.get_all(f"/v1/appScreenshotSets/{s['id']}/appScreenshots"):
