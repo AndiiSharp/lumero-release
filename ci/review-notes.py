@@ -47,6 +47,12 @@ APPS = {
         "3. How to use: Launch the app, tap \"Schreiben\", choose a mood and type text; it saves automatically; tap \"Fertig\". "
         "\"Aufgabe\" inserts a checklist item. The search field filters entries. Tab \"Rückblick\" shows a month calendar with moods. "
         "Entries are never shared with other users."),
+    "blockpuzzle": ("bloecke-demo.mp4",
+        "2. Purpose and audience: Lumero Blöcke is a calm offline block-placing puzzle for adults and teens. Players place "
+        "three given pieces on an 8x8 board; full rows and columns disappear. There is no time pressure.\n\n"
+        "3. How to use: Launch the app, tap one of the three pieces below the board, then tap a free cell on the board to "
+        "place it. Full rows/columns are cleared and score points. The game ends when no piece fits; \"Nochmal spielen\" or "
+        "\"Neu\" starts a new game. The game is saved automatically."),
     "rezeptverwaltung": ("rezepte-demo.mp4",
         "2. Purpose and audience: Lumero Rezepte is a personal cookbook for home cooks. It scales ingredient amounts to the number "
         "of servings, shows a large step-by-step cooking mode and builds a shopping list.\n\n"

@@ -1,0 +1,24 @@
+appId: de.lumero.bloecke
+# Pieces are random: a target cell may not fit or a slot may already be used, so moves are optional.
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Teil 1 aus.*"
+    timeout: 60000
+- tapOn: "Teil 1 aus.*"
+- tapOn: "Zeile 1, Spalte 1: frei"
+- tapOn: { text: "Teil 2 aus.*", optional: true }
+- tapOn: { text: "Zeile 5, Spalte 1: frei", optional: true }
+- tapOn: { text: "Teil 3 aus.*", optional: true }
+- tapOn: { text: "Zeile 8, Spalte 4: frei", optional: true }
+- takeScreenshot: 01-spiel
+- tapOn: { text: "Teil 1 aus.*", optional: true }
+- takeScreenshot: 02-auswahl
+- tapOn: { text: "Zeile 3, Spalte 6: frei", optional: true }
+- tapOn: { text: "Teil 2 aus.*", optional: true }
+- tapOn: { text: "Zeile 7, Spalte 7: frei", optional: true }
+- takeScreenshot: 03-weiter
+- tapOn: "Einstellungen, tab.*"
+- tapOn: "Spiel, tab.*"
+- assertVisible: "Punkte.*"

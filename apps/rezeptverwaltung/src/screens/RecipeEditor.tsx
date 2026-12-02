@@ -63,7 +63,7 @@ export function RecipeEditor({ visible, initial, onSave, onClose }: { visible: b
             </View>
           </View>
           {label('Zutaten – eine pro Zeile, z. B. „200 g Linsen“')}
-          <TextInput value={d.ingredients} onChangeText={(v) => setD({ ...d, ingredients: v })} multiline textAlignVertical="top" placeholder={'200 g Linsen\n1 Zwiebel\n½ TL Salz'} placeholderTextColor={t.muted}
+          <TextInput testID="recipe-ingredients" value={d.ingredients} onChangeText={(v) => setD({ ...d, ingredients: v })} multiline textAlignVertical="top" placeholder={'200 g Linsen\n1 Zwiebel\n½ TL Salz'} placeholderTextColor={t.muted}
             style={[box, { minHeight: 140 }]} accessibilityLabel="Zutaten" />
           {label('Zubereitung – ein Schritt pro Zeile')}
           <TextInput value={d.instructions} onChangeText={(v) => setD({ ...d, instructions: v })} multiline textAlignVertical="top" placeholder={'Zwiebel würfeln und anschwitzen.\nLinsen und Wasser zugeben, 20 Minuten köcheln.'} placeholderTextColor={t.muted}

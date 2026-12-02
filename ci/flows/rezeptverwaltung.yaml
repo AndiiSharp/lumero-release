@@ -27,8 +27,10 @@ appId: de.lumero.rezepte
 - hideKeyboard:
     optional: true
 - scrollUntilVisible:
-    element: "200 g Linsen.*"
-- tapOn: "200 g Linsen.*"
+    element:
+      id: "recipe-ingredients"
+- tapOn:
+    id: "recipe-ingredients"
 - inputText: "250 g Mehl"
 - hideKeyboard:
     optional: true

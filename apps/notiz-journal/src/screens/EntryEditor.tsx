@@ -104,7 +104,7 @@ export function EntryEditor({ entry, onChange, onDelete, onClose }: {
               })}
             </View>
           ) : (
-            <TextInput ref={textRef} value={d.text} onChangeText={(v) => change({ text: v })} placeholder="Was beschäftigt dich heute?" placeholderTextColor={t.muted} multiline
+            <TextInput ref={textRef} testID="journal-text" value={d.text} onChangeText={(v) => change({ text: v })} placeholder="Was beschäftigt dich heute?" placeholderTextColor={t.muted} multiline
               accessibilityLabel="Text" autoFocus={entry === 'new'} textAlignVertical="top"
               style={{ fontSize: 17, lineHeight: 25, color: t.text, minHeight: 260, marginTop: 10 }} />
           )}

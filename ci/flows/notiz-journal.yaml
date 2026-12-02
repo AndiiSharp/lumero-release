@@ -9,7 +9,8 @@ appId: de.lumero.journal
 - tapOn: "gut"
 - tapOn: "Titel"
 - inputText: "Erster Schnee"
-- tapOn: "Was beschäftigt dich heute.*"
+- tapOn:
+    id: "journal-text"
 - inputText: "Heute Morgen lag Schnee im Garten. Kaffee am Fenster, dann ein langer Spaziergang."
 - tapOn: ".{1,2}Aufgabe"
 - inputText: "Winterreifen aufziehen"
@@ -21,7 +22,8 @@ appId: de.lumero.journal
 - tapOn: "Fertig, Eintrag ist gespeichert"
 - tapOn: "Neuer Eintrag"
 - tapOn: "sehr gut"
-- tapOn: "Was beschäftigt dich heute.*"
+- tapOn:
+    id: "journal-text"
 - inputText: "Projekt abgeschlossen, Abendessen mit Freunden."
 - tapOn: "Fertig, Eintrag ist gespeichert"
 - assertVisible: "Erster Schnee.*"
