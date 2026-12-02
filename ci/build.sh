@@ -40,8 +40,14 @@ export PATH="$PATH:$HOME/.maestro/bin"
 xcrun simctl io "$DEV" recordVideo --codec h264 --force "$OUT/demo-video.mp4" > "$OUT/record.log" 2>&1 &
 REC=$!; sleep 3
 set +e
-( cd "$OUT/shots" && maestro --device "$DEV" test "$ROOT/ci/flows/$SLUG.yaml" --test-output-dir "$OUT/maestro" ) > "$OUT/maestro.log" 2>&1
-MRC=$?
+export MAESTRO_DRIVER_STARTUP_TIMEOUT=240000
+for attempt in 1 2; do
+  ( cd "$OUT/shots" && maestro --device "$DEV" test "$ROOT/ci/flows/$SLUG.yaml" --test-output-dir "$OUT/maestro" ) > "$OUT/maestro.log" 2>&1
+  MRC=$?
+  # retry only when the test driver itself did not start (infrastructure), never on a failed app step
+  if [ "$MRC" != 0 ] && grep -q "driver not ready" "$OUT/maestro.log"; then echo "maestro driver start timeout - retry $attempt"; sleep 10; continue; fi
+  break
+done
 set -e
 sleep 2; kill -INT $REC; wait $REC || true
 tail -n 40 "$OUT/maestro.log"

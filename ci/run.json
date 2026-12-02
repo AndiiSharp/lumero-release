@@ -1,1 +1,1 @@
-{"bundles":["mahjong"],"build":[],"upload":false,"store":[]}
+{"bundles":[],"build":["memory","mahjong"],"upload":true,"store":[["pricing","memory"],["pricing","mahjong"],["setup","memory"],["setup","mahjong"],["attach","memory","run"],["attach","mahjong","run"],["submit","memory"],["submit","mahjong"],["status","memory"],["status","mahjong"]]}
