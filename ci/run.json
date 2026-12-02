@@ -1,1 +1,1 @@
-{"bundles":[],"build":[],"upload":false,"store":[["setup","sudoku"],["setup","einheitenrechner"],["setup","habit-tracker"],["submit","sudoku"],["submit","einheitenrechner"],["submit","habit-tracker"],["status","sudoku"],["status","einheitenrechner"],["status","habit-tracker"]]}
+{"bundles":[],"build":[],"upload":false,"store":[["submit","habit-tracker"],["status","habit-tracker"],["status","sudoku"],["status","einheitenrechner"]]}
