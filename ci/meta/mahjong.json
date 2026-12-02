@@ -1,0 +1,19 @@
+{
+  "bundleId": "de.lumero.steine",
+  "slug": "mahjong",
+  "version": "1.1.0",
+  "locale": "de-DE",
+  "name": "Lumero Steine",
+  "subtitle": "Paare legen, Pyramide abräumen",
+  "keywords": "steine,legespiel,paare,pyramide,solitär,denkspiel,entspannen,offline,puzzle,kombinieren",
+  "promo": "Räume die Pyramide ab: zwei gleiche freie Steine antippen. Jede Partie ist lösbar – mit Tipp, Rückgängig und Neu mischen.",
+  "description": "Lumero Steine ist ein ruhiges Legespiel: Räume die Pyramide aus 56 Steinen Paar für Paar ab.\n\n• Zwei gleiche freie Steine antippen – sie verschwinden\n• Frei ist ein Stein, wenn nichts auf ihm liegt und links oder rechts Platz ist\n• Jede neue Partie ist garantiert lösbar\n• Tipp zeigt ein freies Paar, Rückgängig nimmt Züge zurück\n• Kein Paar mehr frei? Die übrigen Steine neu mischen\n• Eigene, gut unterscheidbare Symbole statt kleiner Schriftzeichen\n• Spielstand, Bestzeit und Anzahl gewonnener Spiele werden gespeichert\n\nKein Konto, kein Internet, keine Werbung, keine Käufe.",
+  "category": "GAMES",
+  "subcategory": "GAMES_PUZZLE",
+  "copyright": "2026 Andrej Uvalic",
+  "supportUrl": "https://andiisharp.github.io/lumero-apps/steine-support.html",
+  "privacyUrl": "https://andiisharp.github.io/lumero-apps/steine-datenschutz.html",
+  "marketingUrl": "https://andiisharp.github.io/lumero-apps/",
+  "reviewNotes": "1. Screen recording: we are a one-person developer and currently have no physical iOS test device. The recording below was made in the iOS Simulator (iPhone 17 Pro Max, iOS 26.2, Xcode 26.3) with the identical release build that was submitted. It starts with launching the app and shows the typical user flow: https://andiisharp.github.io/lumero-apps/videos/steine-demo.mp4\nThe app has no account registration, no login, no user-generated content shared with others and no paid content.\n\n2. Purpose and audience: Lumero Steine is a calm offline tile-matching game for adults: remove a pyramid of 56 tiles pair by pair. It uses our own simple symbols. Every deal is generated to be solvable. No gambling.\n\n3. How to use: Launch the app; a pyramid is dealt. Tap two equal free tiles (nothing on top, left or right side open) to remove them. \"Tipp\" highlights a free pair, \"Zurück\" undoes, \"Mischen\" re-deals the remaining tiles, \"Neu\" starts a new game.\n\n4. External services: none. The app works fully offline: no account, no login, no server, no analytics, no ads, no in-app purchases, no AI services. All data is stored locally on the device only.\n5. Regional differences: none. The app works identically in all regions (German user interface).\n6. Regulated industry or third-party material: not applicable. All content and artwork are our own.\n\nNo demo account is needed.",
+  "screenshotDisplay": "APP_IPHONE_67"
+}

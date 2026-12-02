@@ -1,0 +1,17 @@
+appId: de.lumero.steine
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: ".*Steine übrig"
+    timeout: 60000
+- takeScreenshot: 01-pyramide
+- tapOn: "Tipp anzeigen"
+- takeScreenshot: 02-tipp
+- tapOn: { text: "Stein .*, frei", index: 0, optional: true }
+- tapOn: { text: "Stein .*, frei", index: 1, optional: true }
+- tapOn: "Tipp anzeigen"
+- tapOn: { text: "Rückgängig", optional: true }
+- tapOn: "Übrige Steine neu mischen"
+- takeScreenshot: 03-gemischt
+- assertVisible: ".*Steine übrig"

@@ -64,6 +64,12 @@ APPS = {
         "3. How to use: Launch the app; a game is dealt automatically. Tap the stock (top left) to turn cards, tap any face-up "
         "card to move it automatically to the best valid place. \"↶\" undoes, \"Neu\" deals a new game, the buttons at the bottom "
         "switch between drawing 1 or 3 cards. \"Automatisch beenden\" appears when all cards are face up."),
+    "mahjong": ("steine-demo.mp4",
+        "2. Purpose and audience: Lumero Steine is a calm offline tile-matching game for adults: remove a pyramid of 56 "
+        "tiles pair by pair. It uses our own simple symbols. Every deal is generated to be solvable. No gambling.\n\n"
+        "3. How to use: Launch the app; a pyramid is dealt. Tap two equal free tiles (nothing on top, left or right side "
+        "open) to remove them. \"Tipp\" highlights a free pair, \"Zurück\" undoes, \"Mischen\" re-deals the remaining tiles, "
+        "\"Neu\" starts a new game."),
     "rezeptverwaltung": ("rezepte-demo.mp4",
         "2. Purpose and audience: Lumero Rezepte is a personal cookbook for home cooks. It scales ingredient amounts to the number "
         "of servings, shows a large step-by-step cooking mode and builds a shopping list.\n\n"
