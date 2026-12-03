@@ -70,7 +70,7 @@ private extension UIStackView {
 
 // MARK: - controller
 
-final class GameViewController: GLKViewController, GLKViewControllerDelegate, UiBridge {
+final class GameViewController: UIViewController, GLKViewDelegate, UiBridge {
     private let settings = Settings()
     private lazy var audio = Audio(settings)
     private lazy var renderer = GameRenderer(settings, audio, Haptics(settings))
@@ -79,7 +79,11 @@ final class GameViewController: GLKViewController, GLKViewControllerDelegate, Ui
     private var hudView: HudView!
     private let overlay = UIView()
     private var lastW = 0, lastH = 0
-    private var glReady = false, firstFrameLogged = false
+    private var glReady = false
+    private var link: CADisplayLink?
+    private var frames = 0
+    private var inBackground = false
+    private var pendingQa = Qa.requested
 
     private enum Screen { case MAIN, LOADOUT, SETTINGS, PAUSE, END, MATCH }
     private var screen = Screen.MAIN
@@ -95,18 +99,14 @@ final class GameViewController: GLKViewController, GLKViewControllerDelegate, Ui
         super.viewDidLoad()
         ctx = EAGLContext(api: .openGLES3)
         glv.context = ctx
+        glv.delegate = self
         glv.drawableColorFormat = .RGBA8888
         glv.drawableDepthFormat = .format24
         glv.drawableStencilFormat = .format8
+        glv.enableSetNeedsDisplay = false
         glv.isMultipleTouchEnabled = true
-        preferredFramesPerSecond = 60
-        pauseOnWillResignActive = true
-        resumeOnDidBecomeActive = true
-        delegate = self
-        EAGLContext.setCurrent(ctx)
         renderer.ui = self
         renderer.menuWeapon = settings.weapon
-        isPaused = true
         DispatchQueue.global(qos: .userInitiated).async { let t0 = CACurrentMediaTime(); _ = Match.sharedMap; NSLog("STRIKE map ready in %.2f s", CACurrentMediaTime() - t0) }
         applyRenderScale()
 
@@ -114,26 +114,41 @@ final class GameViewController: GLKViewController, GLKViewControllerDelegate, Ui
         view.pin(hudView)
         view.pin(overlay)
         showMain()
-        NotificationCenter.default.addObserver(self, selector: #selector(willResign), name: UIApplication.willResignActiveNotification, object: nil)
+        let nc = NotificationCenter.default
+        nc.addObserver(self, selector: #selector(willResign), name: UIApplication.willResignActiveNotification, object: nil)
+        nc.addObserver(self, selector: #selector(didEnterBackground), name: UIApplication.didEnterBackgroundNotification, object: nil)
+        nc.addObserver(self, selector: #selector(willEnterForeground), name: UIApplication.willEnterForegroundNotification, object: nil)
+
+        // own frame loop: GL work starts on the first tick, after the first screen is already up
+        let l = CADisplayLink(target: self, selector: #selector(tick))
+        l.preferredFrameRateRange = CAFrameRateRange(minimum: 30, maximum: 60, preferred: 60)
+        l.add(to: .main, forMode: .common)
+        link = l
     }
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
         setNeedsUpdateOfScreenEdgesDeferringSystemGestures()
-        if glReady { return }
-        // GL + world setup after the first screen is on, so the launch screen never waits for it
-        DispatchQueue.main.async {
-            let t0 = CACurrentMediaTime()
-            EAGLContext.setCurrent(self.ctx)
-            self.renderer.surfaceCreated()
-            self.glReady = true
-            self.isPaused = false
-            NSLog("STRIKE gl ready in %.2f s", CACurrentMediaTime() - t0)
-            if let qa = Qa.requested { DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { self.handleQa(qa) } }
-        }
     }
 
     @objc private func willResign() { if screen == .MATCH { openPause() } }
+    @objc private func didEnterBackground() { inBackground = true; glFinish() }
+    @objc private func willEnterForeground() { inBackground = false }
+
+    @objc private func tick() {
+        if inBackground || view.window == nil { return }
+        EAGLContext.setCurrent(ctx)
+        if !glReady {
+            let t0 = CACurrentMediaTime()
+            renderer.surfaceCreated()
+            glReady = true
+            NSLog("STRIKE gl ready in %.2f s", CACurrentMediaTime() - t0)
+        }
+        glv.display()
+        frames += 1
+        if frames == 1 { NSLog("STRIKE first frame") }
+        if frames == 30, let qa = pendingQa { pendingQa = nil; NSLog("STRIKE qa %@", qa); handleQa(qa) }
+    }
 
     private func handleQa(_ qa: String) {
         let toMenu = { if self.screen != .MAIN && self.screen != .LOADOUT && self.screen != .SETTINGS { self.renderer.toMenu() }; self.showMain() }
@@ -150,17 +165,13 @@ final class GameViewController: GLKViewController, GLKViewControllerDelegate, Ui
         glv.contentScaleFactor = UIScreen.main.nativeScale * CGFloat(settings.renderScale)
     }
 
-    // GLKView drawing (main thread, driven by GLKViewController's display link)
-    override func glkView(_ view: GLKView, drawIn rect: CGRect) {
-        if !glReady { glClearColor(0.063, 0.067, 0.078, 1); glClear(GLbitfield(GL_COLOR_BUFFER_BIT)); return }
-        if !firstFrameLogged { firstFrameLogged = true; NSLog("STRIKE first frame") }
+    func glkView(_ view: GLKView, drawIn rect: CGRect) {
+        if !glReady { return }
         let w = view.drawableWidth, h = view.drawableHeight
         if w != lastW || h != lastH { lastW = w; lastH = h; renderer.surfaceChanged(w, h) }
         renderer.drawFrame()
         hudView.setNeedsDisplay()
     }
-    func glkViewControllerUpdate(_ controller: GLKViewController) {}
-
     // MARK: flow
     private func click() { audio.play(.CLICK, 0.5) }
 
