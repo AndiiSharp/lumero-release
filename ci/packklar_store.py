@@ -50,12 +50,11 @@ def cmd_pricing():
     allt = [t["id"] for t in asc.get_all("/v1/territories?limit=200")]  # API needs every territory, true or false
     inc = [{"type": "territoryAvailabilities", "id": "${t%d}" % i, "attributes": {"available": t in terr},
             "relationships": {"territory": {"data": {"type": "territories", "id": t}}}} for i, t in enumerate(allt)]
-    terr_inc = [{"type": "territories", "id": t} for t in allt]
     d = asc.req("POST", "/v2/appAvailabilities", {
         "data": {"type": "appAvailabilities", "attributes": {"availableInNewTerritories": False}, "relationships": {
             "app": {"data": {"type": "apps", "id": aid}},
             "territoryAvailabilities": {"data": [{"type": "territoryAvailabilities", "id": x["id"]} for x in inc]}}},
-        "included": inc + terr_inc}, ok=(200, 201, 409, 422))
+        "included": inc}, ok=(200, 201, 409, 422))
     print("availability:", terr if not d.get("errors") else json.dumps(d["errors"])[:600])
     print_availability(aid)
 
