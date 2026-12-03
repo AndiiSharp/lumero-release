@@ -6,6 +6,7 @@
   pricing                price 0 and availability only in meta["territories"]
   attach <build_nr>      wait for processing, attach build
   submit                 add version to a review submission and submit
+  release                release an approved version (PENDING_DEVELOPER_RELEASE)
   status                 print version, build and submission states
 """
 import json, os, sys
@@ -77,6 +78,24 @@ def cmd_submit():
     asc.cmd_submit(META)
 
 
+def cmd_release():
+    m = meta()
+    app = asc.app_of(m)
+    vs = [v for v in asc.get_all(f"/v1/apps/{app['id']}/appStoreVersions?filter[platform]=IOS")
+          if v["attributes"]["versionString"] == m["version"]]
+    if not vs:
+        raise SystemExit("version %s not found" % m["version"])
+    v = vs[0]
+    state = v["attributes"]["appStoreState"]
+    if state != "PENDING_DEVELOPER_RELEASE":
+        raise SystemExit("not releasable, state %s" % state)
+    d = asc.req("POST", "/v1/appStoreVersionReleaseRequests", {"data": {"type": "appStoreVersionReleaseRequests",
+        "relationships": {"appStoreVersion": {"data": {"type": "appStoreVersions", "id": v["id"]}}}}}, ok=(200, 201, 409, 422))
+    if d.get("errors"):
+        raise SystemExit("release failed: " + json.dumps(d["errors"])[:600])
+    print("release requested for", m["version"])
+
+
 def cmd_status():
     m = meta()
     app = asc.app_of(m)
@@ -96,4 +115,4 @@ def cmd_status():
 if __name__ == "__main__":
     c, a = sys.argv[1], sys.argv[2:]
     {"bundle": cmd_bundle, "setup": cmd_setup, "pricing": cmd_pricing, "attach": cmd_attach,
-     "submit": cmd_submit, "status": cmd_status}[c](*a)
+     "submit": cmd_submit, "release": cmd_release, "status": cmd_status}[c](*a)
