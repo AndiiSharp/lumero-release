@@ -30,7 +30,7 @@ appId: de.lumvero.packklar
       - tapOn:
           point: "17%,22%"
 - extendedWaitUntil:
-    visible: "Beleg abgelegt."
+    visible: ".*Beleg abgelegt\\..*"
     timeout: 30000
 - scrollUntilVisible:
     element:

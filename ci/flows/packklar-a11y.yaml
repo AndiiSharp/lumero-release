@@ -20,7 +20,14 @@ appId: de.lumvero.packklar
     id: create
 - tapOn:
     id: nav-back
+- scrollUntilVisible:
+    element:
+      text: ".*Puzzle 1000 Teile, vollständig.*"
+    timeout: 30000
 - tapOn: ".*Puzzle 1000 Teile, vollständig.*"
+- extendedWaitUntil:
+    visible: ".*Inhalt.*abgehakt.*|.*Fertig gepackt am.*"
+    timeout: 15000
 - scrollUntilVisible:
     element:
       text: ".*Holzeisenbahn mit Brücke.*"
