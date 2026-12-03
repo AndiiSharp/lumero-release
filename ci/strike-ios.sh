@@ -12,7 +12,7 @@ xcodegen generate | tee -a "$OUT/build-info.txt"
 
 build() { # config
   xcodebuild -project Strike.xcodeproj -scheme Strike -configuration "$1" -sdk iphonesimulator \
-    -destination 'generic/platform=iOS Simulator' -derivedDataPath build/sim CODE_SIGNING_ALLOWED=NO SWIFT_OPTIMIZATION_LEVEL=-O build > "$OUT/sim-build-$1.log" 2>&1 \
+    -destination 'generic/platform=iOS Simulator' -derivedDataPath build/sim CODE_SIGNING_ALLOWED=NO build > "$OUT/sim-build-$1.log" 2>&1 \
     || { grep -E "error:" "$OUT/sim-build-$1.log" | sort -u | head -n 80; tail -n 30 "$OUT/sim-build-$1.log"; exit 1; }
   grep -E "warning:" "$OUT/sim-build-$1.log" | grep -v "deprecated" | sort -u > "$OUT/warnings-$1.txt" || true
 }
@@ -39,14 +39,17 @@ xcrun simctl install "$DEV" "$APP"
 set +e
 shot() { # scene wait
   xcrun simctl terminate "$DEV" "$BID" > /dev/null 2>&1
-  if [ "$1" = "none" ]; then xcrun simctl launch "$DEV" "$BID" > /dev/null; else xcrun simctl launch "$DEV" "$BID" -qa "$1" > /dev/null; fi
+  if [ "$1" = "none" ]; then xcrun simctl launch --console-pty --terminate-running-process "$DEV" "$BID" > "$OUT/console-$1.txt" 2>&1 &
+  else xcrun simctl launch --console-pty --terminate-running-process "$DEV" "$BID" -qa "$1" > "$OUT/console-$1.txt" 2>&1 & fi
+  CPID=$!
   sleep "$2"
   if xcrun simctl spawn "$DEV" launchctl list | grep -q "$BID"; then
     xcrun simctl io "$DEV" screenshot "$OUT/shots/$1.png" > /dev/null 2>&1
     echo "$1: ok" | tee -a "$OUT/test-result.txt"
   else
-    echo "$1: CRASH" | tee -a "$OUT/test-result.txt"
+    echo "$1: CRASH" | tee -a "$OUT/test-result.txt"; tail -n 20 "$OUT/console-$1.txt"
   fi
+  kill $CPID 2>/dev/null; wait $CPID 2>/dev/null
 }
 # warm-up (first GL launch compiles shaders and synthesises audio)
 xcrun simctl launch "$DEV" "$BID" > /dev/null; sleep 20
@@ -59,6 +62,8 @@ shot end 18
 sleep 1; kill -INT $REC; wait $REC
 xcrun simctl spawn "$DEV" log show --last 20m --style compact --predicate 'process == "Strike"' > "$OUT/sim-log.txt" 2>/dev/null
 grep -h "STRIKE " "$OUT/sim-log.txt" > "$OUT/timing.txt"
+xcrun simctl spawn "$DEV" log show --last 20m --style compact --predicate 'eventMessage CONTAINS[c] "lumvero.strike" AND process != "Strike"' 2>/dev/null | grep -iE "exit|termin|kill|crash|jetsam|watchdog|signal|reason" | tail -n 200 > "$OUT/system-kills.txt"
+ls -la ~/Library/Logs/DiagnosticReports/ > "$OUT/diag-dir.txt" 2>&1
 ls ~/Library/Logs/DiagnosticReports/ 2>/dev/null | grep -i strike > "$OUT/crash-reports.txt"
 cp ~/Library/Logs/DiagnosticReports/Strike* "$OUT/" 2>/dev/null
 xcrun simctl shutdown "$DEV"
