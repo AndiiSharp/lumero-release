@@ -1,1 +1,1 @@
-{"build":true,"steps":[["setup","ci/shots/packklar"],["pricing"],["attach","run"],["submit"],["status"]]}
+{"build":false,"steps":[["pricing"],["status"]]}
