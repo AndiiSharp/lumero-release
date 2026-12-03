@@ -96,12 +96,17 @@ export function CheckRow({ label, sub, checked, onToggle, testID, disabled }: {
 export function SmoothInput(props: TextInputProps) {
   const { value, onChangeText, ...rest } = props;
   const ref = React.useRef<TextInput>(null);
-  const last = React.useRef(value ?? '');
+  const last = React.useRef(value ?? ''); // what the native field currently shows
+  const echoes = React.useRef<string[]>([]); // values the field reported that the parent may still echo back
   React.useEffect(() => {
     const v = value ?? '';
-    if (v !== last.current) { last.current = v; ref.current?.setNativeProps({ text: v }); }
+    const i = echoes.current.lastIndexOf(v);
+    if (i >= 0) { echoes.current = echoes.current.slice(i + 1); return; } // our own (possibly stale) value: never write it back
+    if (v !== last.current) { last.current = v; echoes.current = []; ref.current?.setNativeProps({ text: v }); }
   }, [value]);
-  return <TextInput ref={ref} defaultValue={value} onChangeText={(x) => { last.current = x; onChangeText?.(x); }} {...rest} />;
+  return <TextInput ref={ref} defaultValue={value} onChangeText={(x) => {
+    last.current = x; echoes.current.push(x); if (echoes.current.length > 200) echoes.current.shift(); onChangeText?.(x);
+  }} {...rest} />;
 }
 
 export function Field(props: TextInputProps & { label: string; note?: string }) {
