@@ -16,8 +16,8 @@ build() { # config
     || { grep -E "error:" "$OUT/sim-build-$1.log" | sort -u | head -n 80; tail -n 30 "$OUT/sim-build-$1.log"; exit 1; }
   grep -E "warning:" "$OUT/sim-build-$1.log" | grep -v "deprecated" | sort -u > "$OUT/warnings-$1.txt" || true
 }
-echo "== Release build (compile check)"; build Release
 echo "== Debug build (QA scenes)"; build Debug
+echo "== Release build (compile check)"; build Release
 APP=build/sim/Build/Products/Debug-iphonesimulator/Strike.app
 plutil -convert xml1 -o "$OUT/Info.plist.xml" "$APP/Info.plist" || true
 ls "$APP" > "$OUT/app-bundle-files.txt"
