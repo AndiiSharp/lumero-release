@@ -168,6 +168,7 @@ export default function PackageView({ id }: { id: string }) {
               <SmoothInput
                 accessibilityLabel={`Artikel ${i + 1} umbenennen`}
                 selectTextOnFocus
+                clearButtonMode="while-editing"
                 value={names[it.id] ?? it.name}
                 onChangeText={(v) => setNames((n) => ({ ...n, [it.id]: v }))}
                 onEndEditing={() => applyNames([it.id])}

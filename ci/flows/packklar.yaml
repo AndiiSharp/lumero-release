@@ -35,6 +35,7 @@ appId: de.lumvero.packklar
 - assertVisible: ".*1 von 2 abgehakt.*"
 - tapOn: "Inhalt bearbeiten"
 - tapOn: ".*Artikel 1 umbenennen.*"
+- tapOn: "(Clear text|Text löschen|Löschen)"
 - inputText: "Puzzle 1000 Teile, vollständig"
 - tapOn: "Bearbeiten beenden"
 - assertVisible: ".*0 von 2 abgehakt.*"
