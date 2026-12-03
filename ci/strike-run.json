@@ -1,1 +1,1 @@
-{"build":false,"steps":[["setup","ci/shots/strike"],["pricing"],["attach","2"],["submit"],["status"]]}
+{"build":false,"steps":[["setup","ci/shots/strike"],["status"]]}
