@@ -1,0 +1,21 @@
+# Lumvero Strike: native iOS (Swift/OpenGL ES) simulator build + scripted screenshots. No signing, no secrets, no upload.
+name: Strike iOS test
+on:
+  push:
+    branches: [strike-ios]
+jobs:
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+      - name: Build for simulator, scripted scenes
+        run: bash ci/strike-ios.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: strike-ios
+          path: out/

@@ -1,0 +1,82 @@
+#!/bin/bash
+# Lumvero Strike: XcodeGen project, unsigned simulator builds (Release compile check + Debug with QA scenes), screenshots per scene.
+set -eo pipefail
+ROOT="$GITHUB_WORKSPACE"; OUT="$ROOT/out"; APPDIR="$ROOT/apps/strike-ios"
+BID=de.lumvero.strike
+mkdir -p "$OUT/shots" "$OUT/store-shots"
+echo "== strike $BID (commit $GITHUB_SHA)" | tee "$OUT/build-info.txt"
+xcodebuild -version | tee -a "$OUT/build-info.txt"
+command -v xcodegen >/dev/null || brew install xcodegen > "$OUT/brew.log" 2>&1
+cd "$APPDIR"
+xcodegen generate | tee -a "$OUT/build-info.txt"
+
+build() { # config
+  xcodebuild -project Strike.xcodeproj -scheme Strike -configuration "$1" -sdk iphonesimulator \
+    -destination 'generic/platform=iOS Simulator' -derivedDataPath build/sim CODE_SIGNING_ALLOWED=NO build > "$OUT/sim-build-$1.log" 2>&1 \
+    || { grep -E "error:" "$OUT/sim-build-$1.log" | sort -u | head -n 80; tail -n 30 "$OUT/sim-build-$1.log"; exit 1; }
+  grep -E "warning:" "$OUT/sim-build-$1.log" | grep -v "deprecated" | sort -u > "$OUT/warnings-$1.txt" || true
+}
+echo "== Release build (compile check)"; build Release
+echo "== Debug build (QA scenes)"; build Debug
+APP=build/sim/Build/Products/Debug-iphonesimulator/Strike.app
+plutil -convert xml1 -o "$OUT/Info.plist.xml" "$APP/Info.plist" || true
+ls "$APP" > "$OUT/app-bundle-files.txt"
+
+DEV=$(xcrun simctl list devices available -j | python3 -c "
+import json,sys
+d=json.load(sys.stdin)['devices']
+keys=sorted([k for k in d if 'iOS' in k], key=lambda k:[int(x) for x in k.split('iOS-')[1].split('-')])
+for want in ('Pro Max','Plus'):
+  for k in reversed(keys):
+    for x in d[k]:
+      if x['name'].startswith('iPhone') and x['name'].endswith(want): print(x['udid']); sys.exit()
+")
+xcrun simctl list devices | grep "$DEV" | tee "$OUT/device.txt"
+xcrun simctl boot "$DEV" || true; xcrun simctl bootstatus "$DEV" -b > /dev/null
+xcrun simctl status_bar "$DEV" override --time 9:41 --batteryState charged --batteryLevel 100 || true
+xcrun simctl install "$DEV" "$APP"
+
+set +e
+shot() { # scene wait
+  xcrun simctl terminate "$DEV" "$BID" > /dev/null 2>&1
+  if [ "$1" = "none" ]; then xcrun simctl launch "$DEV" "$BID" > /dev/null; else xcrun simctl launch "$DEV" "$BID" -qa "$1" > /dev/null; fi
+  sleep "$2"
+  if xcrun simctl spawn "$DEV" launchctl list | grep -q "$BID"; then
+    xcrun simctl io "$DEV" screenshot "$OUT/shots/$1.png" > /dev/null 2>&1
+    echo "$1: ok" | tee -a "$OUT/test-result.txt"
+  else
+    echo "$1: CRASH" | tee -a "$OUT/test-result.txt"
+  fi
+}
+# warm-up (first GL launch compiles shaders and synthesises audio)
+xcrun simctl launch "$DEV" "$BID" > /dev/null; sleep 20
+xcrun simctl io "$DEV" recordVideo --codec h264 --force "$OUT/demo-video.mp4" > "$OUT/record.log" 2>&1 &
+REC=$!; sleep 2
+shot none 8
+for s in menu loadout settings spawn ads fight hit lane dock score; do shot $s 9; done
+shot pause 10
+shot end 12
+sleep 1; kill -INT $REC; wait $REC
+xcrun simctl spawn "$DEV" log show --last 20m --style compact --predicate 'process == "Strike"' > "$OUT/sim-log.txt" 2>/dev/null
+ls ~/Library/Logs/DiagnosticReports/ 2>/dev/null | grep -i strike > "$OUT/crash-reports.txt"
+cp ~/Library/Logs/DiagnosticReports/Strike* "$OUT/" 2>/dev/null
+xcrun simctl shutdown "$DEV"
+# store format: landscape 2796x1290 (APP_IPHONE_67)
+python3 - "$OUT/shots" "$OUT/store-shots" <<'PY'
+import subprocess, sys, os
+src, dst = sys.argv[1], sys.argv[2]
+for n, name in enumerate(["fight", "ads", "spawn", "hit", "menu", "loadout", "score", "end"], 1):
+    p = os.path.join(src, name + ".png")
+    if not os.path.exists(p): continue
+    o = os.path.join(dst, f"{n}-{name}.png")
+    w = int(subprocess.check_output(["sips", "-g", "pixelWidth", p]).split()[-1])
+    h = int(subprocess.check_output(["sips", "-g", "pixelHeight", p]).split()[-1])
+    args = ["sips", "-s", "format", "png"]
+    if h > w: args += ["-r", "270"]
+    subprocess.run(args + [p, "--out", o], check=True, capture_output=True)
+    subprocess.run(["sips", "-z", "1290", "2796", o], check=True, capture_output=True)
+PY
+ls -la "$OUT/shots" "$OUT/store-shots"
+set -e
+if grep -q "CRASH" "$OUT/test-result.txt"; then echo "SCENE TEST FAILED"; exit 1; fi
+echo "ALL PASSED" | tee -a "$OUT/test-result.txt"
