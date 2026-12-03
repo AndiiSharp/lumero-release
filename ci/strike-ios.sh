@@ -53,13 +53,12 @@ shot() { # scene wait
 }
 # warm-up (first GL launch compiles shaders and synthesises audio)
 xcrun simctl launch "$DEV" "$BID" > /dev/null; sleep 20
-xcrun simctl io "$DEV" recordVideo --codec h264 --force "$OUT/demo-video.mp4" > "$OUT/record.log" 2>&1 &
-REC=$!; sleep 2
+sleep 2
 shot none 12
 for s in menu loadout settings spawn ads fight hit lane dock score; do shot $s 15; done
 shot pause 16
 shot end 18
-sleep 1; kill -INT $REC; wait $REC
+sleep 1
 xcrun simctl spawn "$DEV" log show --last 20m --style compact --predicate 'process == "Strike"' > "$OUT/sim-log.txt" 2>/dev/null
 grep -h "STRIKE " "$OUT/sim-log.txt" > "$OUT/timing.txt"
 xcrun simctl spawn "$DEV" log show --last 20m --style compact --predicate 'eventMessage CONTAINS[c] "lumvero.strike" AND process != "Strike"' 2>/dev/null | grep -iE "exit|termin|kill|crash|jetsam|watchdog|signal|reason" | tail -n 200 > "$OUT/system-kills.txt"
