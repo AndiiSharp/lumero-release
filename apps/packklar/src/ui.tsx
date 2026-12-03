@@ -92,19 +92,21 @@ export function CheckRow({ label, sub, checked, onToggle, testID, disabled }: {
 
 // Uncontrolled text input: the native field owns the text while typing (a controlled `value` drops or
 // reorders characters on iOS when input is fast). External changes of `value` (draft loaded, field cleared)
-// are pushed to the native field only when they differ from what the field itself reported.
+// are applied by remounting the field with the new initial text, only when they differ from what the
+// field itself reported. `defaultValue` must stay constant per mount: RN sends it to the native field as
+// `text` on every render, which moves the cursor while typing.
 export function SmoothInput(props: TextInputProps) {
-  const { value, onChangeText, ...rest } = props;
-  const ref = React.useRef<TextInput>(null);
+  const { value, onChangeText, defaultValue: _ignored, ...rest } = props;
+  const [mount, setMount] = React.useState(() => ({ key: 0, initial: value ?? '' }));
   const last = React.useRef(value ?? ''); // what the native field currently shows
   const echoes = React.useRef<string[]>([]); // values the field reported that the parent may still echo back
   React.useEffect(() => {
     const v = value ?? '';
     const i = echoes.current.lastIndexOf(v);
     if (i >= 0) { echoes.current = echoes.current.slice(i + 1); return; } // our own (possibly stale) value: never write it back
-    if (v !== last.current) { last.current = v; echoes.current = []; ref.current?.setNativeProps({ text: v }); }
+    if (v !== last.current) { last.current = v; echoes.current = []; setMount((m) => ({ key: m.key + 1, initial: v })); }
   }, [value]);
-  return <TextInput ref={ref} defaultValue={value} onChangeText={(x) => {
+  return <TextInput key={mount.key} defaultValue={mount.initial} onChangeText={(x) => {
     last.current = x; echoes.current.push(x); if (echoes.current.length > 200) echoes.current.shift(); onChangeText?.(x);
   }} {...rest} />;
 }
