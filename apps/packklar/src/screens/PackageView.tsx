@@ -167,6 +167,7 @@ export default function PackageView({ id }: { id: string }) {
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s, marginBottom: space.s }}>
               <SmoothInput
                 accessibilityLabel={`Artikel ${i + 1} umbenennen`}
+                selectTextOnFocus
                 value={names[it.id] ?? it.name}
                 onChangeText={(v) => setNames((n) => ({ ...n, [it.id]: v }))}
                 onEndEditing={() => applyNames([it.id])}
