@@ -1,1 +1,1 @@
-{"build":false,"steps":[["bundle"],["status"]]}
+{"build":true,"steps":[["status"]]}
