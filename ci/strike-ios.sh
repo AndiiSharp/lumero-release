@@ -58,6 +58,7 @@ shot pause 16
 shot end 18
 sleep 1; kill -INT $REC; wait $REC
 xcrun simctl spawn "$DEV" log show --last 20m --style compact --predicate 'process == "Strike"' > "$OUT/sim-log.txt" 2>/dev/null
+grep -h "STRIKE " "$OUT/sim-log.txt" > "$OUT/timing.txt"
 ls ~/Library/Logs/DiagnosticReports/ 2>/dev/null | grep -i strike > "$OUT/crash-reports.txt"
 cp ~/Library/Logs/DiagnosticReports/Strike* "$OUT/" 2>/dev/null
 xcrun simctl shutdown "$DEV"

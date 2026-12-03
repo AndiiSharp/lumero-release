@@ -1,5 +1,6 @@
 import UIKit
 import GLKit
+import OpenGLES
 
 // MARK: - small UIKit helpers (same look as the Android build)
 
@@ -78,6 +79,7 @@ final class GameViewController: GLKViewController, GLKViewControllerDelegate, Ui
     private var hudView: HudView!
     private let overlay = UIView()
     private var lastW = 0, lastH = 0
+    private var glReady = false, firstFrameLogged = false
 
     private enum Screen { case MAIN, LOADOUT, SETTINGS, PAUSE, END, MATCH }
     private var screen = Screen.MAIN
@@ -104,7 +106,8 @@ final class GameViewController: GLKViewController, GLKViewControllerDelegate, Ui
         EAGLContext.setCurrent(ctx)
         renderer.ui = self
         renderer.menuWeapon = settings.weapon
-        renderer.surfaceCreated()
+        isPaused = true
+        DispatchQueue.global(qos: .userInitiated).async { let t0 = CACurrentMediaTime(); _ = Match.sharedMap; NSLog("STRIKE map ready in %.2f s", CACurrentMediaTime() - t0) }
         applyRenderScale()
 
         hudView = HudView(renderer, settings) { [weak self] in self?.openPause() }
@@ -117,7 +120,17 @@ final class GameViewController: GLKViewController, GLKViewControllerDelegate, Ui
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
         setNeedsUpdateOfScreenEdgesDeferringSystemGestures()
-        if let qa = Qa.requested { DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { self.handleQa(qa) } }
+        if glReady { return }
+        // GL + world setup after the first screen is on, so the launch screen never waits for it
+        DispatchQueue.main.async {
+            let t0 = CACurrentMediaTime()
+            EAGLContext.setCurrent(self.ctx)
+            self.renderer.surfaceCreated()
+            self.glReady = true
+            self.isPaused = false
+            NSLog("STRIKE gl ready in %.2f s", CACurrentMediaTime() - t0)
+            if let qa = Qa.requested { DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { self.handleQa(qa) } }
+        }
     }
 
     @objc private func willResign() { if screen == .MATCH { openPause() } }
@@ -139,6 +152,8 @@ final class GameViewController: GLKViewController, GLKViewControllerDelegate, Ui
 
     // GLKView drawing (main thread, driven by GLKViewController's display link)
     override func glkView(_ view: GLKView, drawIn rect: CGRect) {
+        if !glReady { glClearColor(0.063, 0.067, 0.078, 1); glClear(GLbitfield(GL_COLOR_BUFFER_BIT)); return }
+        if !firstFrameLogged { firstFrameLogged = true; NSLog("STRIKE first frame") }
         let w = view.drawableWidth, h = view.drawableHeight
         if w != lastW || h != lastH { lastW = w; lastH = h; renderer.surfaceChanged(w, h) }
         renderer.drawFrame()

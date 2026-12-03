@@ -1,5 +1,6 @@
 import Foundation
 import AVFoundation
+import QuartzCore
 
 /// All sounds are synthesised at first start (no third-party audio) and played from memory as WAV.
 final class Audio {
@@ -9,23 +10,33 @@ final class Audio {
     private var players: [[AVAudioPlayer]] = []
     private var next: [Int] = []
 
+    /// Synthesis runs on a background queue so app launch never waits for it; sounds play once ready.
     init(_ settings: Settings) {
         self.settings = settings
         try? AVAudioSession.sharedInstance().setCategory(.ambient, mode: .default, options: [.mixWithOthers])
         try? AVAudioSession.sharedInstance().setActive(true)
-        for s in S.allCases {
-            let wav = Audio.wav(Synth.make(s))
-            let voices = (s == .AR || s == .SMG || s == .PISTOL || s == .FAR || s == .STEP || s == .STEP2 || s == .HIT || s == .IMPACT) ? 6 : 2
-            var list: [AVAudioPlayer] = []
-            for _ in 0..<voices {
-                if let p = try? AVAudioPlayer(data: wav) { p.enableRate = true; p.prepareToPlay(); list.append(p) }
+        DispatchQueue.global(qos: .userInitiated).async {
+            let t0 = CACurrentMediaTime()
+            var all: [[AVAudioPlayer]] = []
+            for s in S.allCases {
+                let wav = Audio.wav(Synth.make(s))
+                let voices = (s == .AR || s == .SMG || s == .PISTOL || s == .FAR || s == .STEP || s == .STEP2 || s == .HIT || s == .IMPACT) ? 6 : 2
+                var list: [AVAudioPlayer] = []
+                for _ in 0..<voices {
+                    if let p = try? AVAudioPlayer(data: wav) { p.enableRate = true; p.prepareToPlay(); list.append(p) }
+                }
+                all.append(list)
             }
-            players.append(list)
-            next.append(0)
+            NSLog("STRIKE audio ready in %.2f s", CACurrentMediaTime() - t0)
+            DispatchQueue.main.async {
+                self.players = all
+                self.next = [Int](repeating: 0, count: all.count)
+            }
         }
     }
 
     func play(_ s: S, _ vol: Float = 1, _ pan: Float = 0, _ rate: Float = 1) {
+        if players.count <= s.rawValue { return }
         let v = clamp(vol * settings.volume, 0, 1)
         if v <= 0.01 { return }
         let list = players[s.rawValue]
