@@ -1,0 +1,26 @@
+{
+  "bundleId": "de.lumvero.strike",
+  "slug": "strike",
+  "version": "1.0",
+  "locale": "de-DE",
+  "name": "Lumvero Strike",
+  "subtitle": "Offline-Taktikgefecht 5 gegen 5",
+  "keywords": "taktik,shooter,offline,team,bots,gefecht,egoperspektive,action,ohne internet,ohne werbung",
+  "promo": "Team-Gefecht 5 gegen 5 gegen clevere Bots – komplett offline, ohne Werbung, ohne Käufe.",
+  "description": "Lumvero Strike ist ein kompaktes Taktikgefecht in der Egoperspektive. Du kämpfst mit vier Bot-Kameraden von Team Nordlicht gegen fünf Bots von Team Südwall auf der Industriekarte „Werkhof“. Das Team, das zuerst 30 Gegner ausschaltet, gewinnt.\n\n• Komplett offline: kein Konto, kein Server, keine Werbung, keine In-App-Käufe\n• Drei Waffen: Sturmgewehr KANTE, Maschinenpistole RASPEL, Pistole LOT, jeweils mit eigenem Rückstoß und eigener Reichweite\n• Bots, die Deckung suchen, flankieren und nachladen. Drei Schwierigkeitsstufen\n• Präzise Touch-Steuerung: dynamischer Stick, Blicksteuerung, Zielen über Kimme, Ducken, sanfte Zielhilfe\n• Linkshänder-Modus, einstellbares Sichtfeld und einstellbare Empfindlichkeit\n• Grafikstufen für flüssige 60 Bilder pro Sekunde\n• Haptisches Feedback, räumlicher Sound\n\nStilisierte Figuren, kein Blut. Gekämpft wird nur gegen computergesteuerte Gegner.",
+  "reviewNotes": "1. Offline single-player game. No account, no login, no server, no network access, no in-app purchases, no ads, no analytics. The user interface is German.\n\n2. Content: a tactical first-person team match (5 vs 5). The player and 4 computer-controlled teammates fight 5 computer-controlled opponents on one fictional industrial map. Figures are stylised block figures; there is no blood, no gore and no violence against civilians. All weapons are fictional (names KANTE, RASPEL, LOT). We rated violence and weapons accordingly in the age rating questionnaire.\n\n3. Test path: tap \"GEFECHT STARTEN\". Left half of the screen moves (virtual stick), right half looks around; the large orange button fires, the crosshair button aims down sights. The pause button (top left) opens the pause menu; \"MATCH BEENDEN\" returns to the main menu. A match ends at 30 eliminations or after 4 minutes.\n\n4. Settings (\"EINSTELLUNGEN\") are stored locally only (UserDefaults).\n\n5. Built natively with Swift and OpenGL ES 3.0. Tested in the iOS Simulator; the same game was tested on Android devices.\n\n6. All code, models, sounds and artwork are our own. No demo account is needed.",
+  "category": "GAMES",
+  "subcategory": "GAMES_ACTION",
+  "copyright": "2026 Andrej Uvalic",
+  "supportUrl": "https://andiisharp.github.io/lumero-apps/strike-support.html",
+  "privacyUrl": "https://andiisharp.github.io/lumero-apps/strike-datenschutz.html",
+  "marketingUrl": "https://andiisharp.github.io/lumero-apps/",
+  "screenshotDisplay": "APP_IPHONE_67",
+  "releaseType": "MANUAL",
+  "territories": ["DEU", "AUT", "CHE", "LUX", "LIE"],
+  "ageOverrides": {
+    "violenceCartoonOrFantasy": "FREQUENT_OR_INTENSE",
+    "violenceRealistic": "INFREQUENT_OR_MILD",
+    "gunsOrOtherWeapons": "FREQUENT_OR_INTENSE"
+  }
+}
