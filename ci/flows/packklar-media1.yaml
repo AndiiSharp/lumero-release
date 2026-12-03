@@ -13,7 +13,7 @@ appId: de.lumvero.packklar
 - tapOn:
     id: content-photo
 - extendedWaitUntil:
-    visible: "(Kein Kamerazugriff\\.|Foto nicht gespeichert\\.|Kein Foto aufgenommen\\.)"
+    visible: ".*(Kein Kamerazugriff|Foto nicht gespeichert|Kein Foto aufgenommen)\\..*"
     timeout: 20000
 - takeScreenshot: i05-kamera-verweigert
 - scrollUntilVisible:

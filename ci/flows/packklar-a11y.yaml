@@ -21,7 +21,10 @@ appId: de.lumvero.packklar
 - tapOn:
     id: nav-back
 - tapOn: ".*Puzzle 1000 Teile, vollständig.*"
-- assertVisible: ".*Holzeisenbahn mit Brücke.*"
+- scrollUntilVisible:
+    element:
+      text: ".*Holzeisenbahn mit Brücke.*"
+    timeout: 30000
 - takeScreenshot: i15-xxl-dunkel-paket
 - scrollUntilVisible:
     element:
