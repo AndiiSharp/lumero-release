@@ -98,6 +98,8 @@ final class GameViewController: GLKViewController, GLKViewControllerDelegate, Ui
         glv.drawableStencilFormat = .format8
         glv.isMultipleTouchEnabled = true
         preferredFramesPerSecond = 60
+        pauseOnWillResignActive = true
+        resumeOnDidBecomeActive = true
         delegate = self
         EAGLContext.setCurrent(ctx)
         renderer.ui = self
