@@ -14,13 +14,11 @@ appId: de.lumvero.packklar
 - tapOn:
     id: item-0
 - inputText: "Puzzle 1000 Teile"
-- hideKeyboard
 - tapOn:
     id: add-item
 - tapOn:
     id: item-1
 - inputText: "Holzeisenbahn mit Brücke"
-- hideKeyboard
 - scrollUntilVisible:
     element:
       id: create
@@ -75,13 +73,11 @@ appId: de.lumvero.packklar
 - tapOn:
     id: item-0
 - inputText: "Kinderbuch Bauernhof"
-- hideKeyboard
 - tapOn:
     id: add-item
 - tapOn:
     id: item-1
 - inputText: "Malstifte 24 Farben"
-- hideKeyboard
 - scrollUntilVisible:
     element:
       id: create

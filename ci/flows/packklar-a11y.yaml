@@ -13,7 +13,6 @@ appId: de.lumvero.packklar
     id: item-0
 - inputText: "Test"
 - takeScreenshot: i14-xxl-dunkel-tastatur
-- hideKeyboard
 - scrollUntilVisible:
     element:
       id: create
