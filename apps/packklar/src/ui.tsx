@@ -90,13 +90,27 @@ export function CheckRow({ label, sub, checked, onToggle, testID, disabled }: {
   );
 }
 
+// Uncontrolled text input: the native field owns the text while typing (a controlled `value` drops or
+// reorders characters on iOS when input is fast). External changes of `value` (draft loaded, field cleared)
+// are pushed to the native field only when they differ from what the field itself reported.
+export function SmoothInput(props: TextInputProps) {
+  const { value, onChangeText, ...rest } = props;
+  const ref = React.useRef<TextInput>(null);
+  const last = React.useRef(value ?? '');
+  React.useEffect(() => {
+    const v = value ?? '';
+    if (v !== last.current) { last.current = v; ref.current?.setNativeProps({ text: v }); }
+  }, [value]);
+  return <TextInput ref={ref} defaultValue={value} onChangeText={(x) => { last.current = x; onChangeText?.(x); }} {...rest} />;
+}
+
 export function Field(props: TextInputProps & { label: string; note?: string }) {
   const t = useTheme();
   const { label, note, style, ...rest } = props;
   return (
     <View style={{ marginBottom: space.m }}>
       <Text style={{ color: t.text, fontSize: 15, fontWeight: '600', marginBottom: 4 }}>{label}</Text>
-      <TextInput
+      <SmoothInput
         accessibilityLabel={label}
         placeholderTextColor={t.muted}
         style={[s.input, { color: t.text, borderColor: t.border, backgroundColor: t.surface }, style]}

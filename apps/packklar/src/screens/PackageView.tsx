@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { Alert, Image, Linking, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Alert, Image, Linking, Pressable, ScrollView, Text, View } from 'react-native';
 import { useApp } from '../appstate';
 import * as M from '../model';
 import { deviceFS, pickPhoto, shareText, takePhoto, PhotoResult } from '../device';
 import { photoUri } from '../store';
 import { MIN_TOUCH, space, useTheme } from '../theme';
-import { Badge, Button, Card, CheckRow, Divider, Field, H, Notice, P, styles } from '../ui';
+import { Badge, Button, Card, CheckRow, Divider, Field, H, Notice, P, SmoothInput, styles } from '../ui';
 import { fmtDate } from '../format';
 
 function Thumb({ uri, label, missing, onPress, onMissing }: { uri: string; label: string; missing: boolean; onPress: () => void; onMissing: () => void }) {
@@ -165,7 +165,7 @@ export default function PackageView({ id }: { id: string }) {
         <View key={it.id}>
           {edit ? (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s, marginBottom: space.s }}>
-              <TextInput
+              <SmoothInput
                 accessibilityLabel={`Artikel ${i + 1} umbenennen`}
                 value={names[it.id] ?? it.name}
                 onChangeText={(v) => setNames((n) => ({ ...n, [it.id]: v }))}
