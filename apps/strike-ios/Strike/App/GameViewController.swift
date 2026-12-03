@@ -228,7 +228,7 @@ final class GameViewController: GLKViewController, GLKViewControllerDelegate, Ui
         }.size(300, 36), gap: 6)
         col.translatesAutoresizingMaskIntoConstraints = false
         root.addSubview(col)
-        NSLayoutConstraint.activate([col.leadingAnchor.constraint(equalTo: root.leadingAnchor, constant: 32 + safeL),
+        NSLayoutConstraint.activate([col.leadingAnchor.constraint(equalTo: root.safeAreaLayoutGuide.leadingAnchor, constant: 32),
                                      col.topAnchor.constraint(equalTo: root.topAnchor, constant: 22)])
 
         let spec = Weapons.of(settings.weapon)
@@ -243,12 +243,12 @@ final class GameViewController: GLKViewController, GLKViewControllerDelegate, Ui
         for (n, v) in statList(spec) { card.add(statBar(n, v).size(220, 14), gap: 5) }
         card.translatesAutoresizingMaskIntoConstraints = false
         root.addSubview(card)
-        NSLayoutConstraint.activate([card.trailingAnchor.constraint(equalTo: root.trailingAnchor, constant: -(24 + safeR)),
+        NSLayoutConstraint.activate([card.trailingAnchor.constraint(equalTo: root.safeAreaLayoutGuide.trailingAnchor, constant: -24),
                                      card.bottomAnchor.constraint(equalTo: root.bottomAnchor, constant: -20)])
         let ver = label("v1.0 · 100 % offline · keine Werbung", 10, UIColor(argb: 0x88E8E4DA), bold: false)
         ver.translatesAutoresizingMaskIntoConstraints = false
         root.addSubview(ver)
-        NSLayoutConstraint.activate([ver.leadingAnchor.constraint(equalTo: root.leadingAnchor, constant: 32 + safeL),
+        NSLayoutConstraint.activate([ver.leadingAnchor.constraint(equalTo: root.safeAreaLayoutGuide.leadingAnchor, constant: 32),
                                      ver.bottomAnchor.constraint(equalTo: root.bottomAnchor, constant: -8)])
     }
 
@@ -267,7 +267,7 @@ final class GameViewController: GLKViewController, GLKViewControllerDelegate, Ui
         let row = hstack(12)
         row.alignment = .fill
         var cards: [TapView] = []
-        let cw: CGFloat = min(220, (view.bounds.width - safeL - safeR - 40) / 3)
+        let cw: CGFloat = min(220, (view.bounds.width - 2 * max(safeL, safeR) - 40) / 3)
         func paint() {
             for (k, c) in cards.enumerated() {
                 let sel = k == settings.weapon.rawValue
@@ -342,7 +342,7 @@ final class GameViewController: GLKViewController, GLKViewControllerDelegate, Ui
             grid.bottomAnchor.constraint(equalTo: scroll.contentLayoutGuide.bottomAnchor, constant: -12),
             grid.widthAnchor.constraint(equalTo: scroll.frameLayoutGuide.widthAnchor)])
         outer.add(scroll, gap: 8)
-        dim.pin(outer, UIEdgeInsets(top: 16, left: 32 + safeL, bottom: 8, right: 32 + safeR))
+        dim.pin(outer, UIEdgeInsets(top: 16, left: 32 + max(safeL, safeR), bottom: 8, right: 32 + max(safeL, safeR)))
     }
 
     private func showEnd() {

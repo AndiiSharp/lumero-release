@@ -12,7 +12,7 @@ xcodegen generate | tee -a "$OUT/build-info.txt"
 
 build() { # config
   xcodebuild -project Strike.xcodeproj -scheme Strike -configuration "$1" -sdk iphonesimulator \
-    -destination 'generic/platform=iOS Simulator' -derivedDataPath build/sim CODE_SIGNING_ALLOWED=NO build > "$OUT/sim-build-$1.log" 2>&1 \
+    -destination 'generic/platform=iOS Simulator' -derivedDataPath build/sim CODE_SIGNING_ALLOWED=NO SWIFT_OPTIMIZATION_LEVEL=-O build > "$OUT/sim-build-$1.log" 2>&1 \
     || { grep -E "error:" "$OUT/sim-build-$1.log" | sort -u | head -n 80; tail -n 30 "$OUT/sim-build-$1.log"; exit 1; }
   grep -E "warning:" "$OUT/sim-build-$1.log" | grep -v "deprecated" | sort -u > "$OUT/warnings-$1.txt" || true
 }
@@ -52,10 +52,10 @@ shot() { # scene wait
 xcrun simctl launch "$DEV" "$BID" > /dev/null; sleep 20
 xcrun simctl io "$DEV" recordVideo --codec h264 --force "$OUT/demo-video.mp4" > "$OUT/record.log" 2>&1 &
 REC=$!; sleep 2
-shot none 8
-for s in menu loadout settings spawn ads fight hit lane dock score; do shot $s 9; done
-shot pause 10
-shot end 12
+shot none 12
+for s in menu loadout settings spawn ads fight hit lane dock score; do shot $s 15; done
+shot pause 16
+shot end 18
 sleep 1; kill -INT $REC; wait $REC
 xcrun simctl spawn "$DEV" log show --last 20m --style compact --predicate 'process == "Strike"' > "$OUT/sim-log.txt" 2>/dev/null
 ls ~/Library/Logs/DiagnosticReports/ 2>/dev/null | grep -i strike > "$OUT/crash-reports.txt"
