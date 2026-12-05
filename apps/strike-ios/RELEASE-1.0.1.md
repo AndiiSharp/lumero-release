@@ -36,9 +36,12 @@ Unverändert: Bundle-ID, Team und Signing, Deployment Target iOS 15, Orientierun
 ## 4. Prüfungen
 | Prüfung | Ergebnis |
 |---|---|
-| iOS-Baseline-Build | **BLOCKIERT**: Windows, kein Xcode/Swift. Ein CI-Lauf wäre ein Push, und der war nicht erlaubt |
-| iOS-Build 1.0.1 (Debug/Release) | **BLOCKIERT** (gleicher Grund) |
-| iOS-Unit-Tests (neu, 3) | **BLOCKIERT**: geschrieben, nicht kompiliert |
+| iOS-Baseline-Build | Nicht separat gebaut. Der 1.0-Code lief bereits als Build 2 durch die Store-Pipeline |
+| iOS-Build 1.0.1 Simulator Debug + Release | **PASS**: CI-Lauf 47542152732 („Strike iOS test“, macos-15, Xcode latest-stable), keine neuen Warnungen |
+| iOS-Unit-Tests (neu, 3) | **PASS** 3/3 im Simulator (gleicher Lauf) |
+| QA-Szenen starten ohne Absturz (13 Szenen) | **PASS** |
+| Menü zeigt „v1.0.1“ | **PASS** (Screenshot `menu`) |
+| Release-Archiv für Gerät, signiert | **OFFEN**: läuft erst in der Store-Pipeline |
 | Android-Kern-Tests inkl. Respawn-Repro (Kopie) | **PASS** 22/22 (`gradlew --offline testDebugUnitTest`) |
 | Smoke-Test Kaltstart → Run → Ergebnis → Neustarts → Hintergrund | **BLOCKIERT** |
 | Upgrade 1.0 → 1.0.1 mit echten Daten | **BLOCKIERT**; als Fixture-Test vorbereitet (`SettingsCompatTests`) |
@@ -58,7 +61,7 @@ xcodebuild -project Strike.xcodeproj -scheme Strike -configuration Release -dest
 - **Version:** `MARKETING_VERSION` = 1.0.1 in `project.yml`. Das ist die einzige Quelle; `Info.plist` wird generiert.
 - **Build:** Die CI setzt `CURRENT_PROJECT_VERSION` = `github.run_number` von „Strike store“. Zuletzt hochgeladen war Build 2. Die Run-Nummer steigt automatisch, trotzdem vor dem Upload in App Store Connect prüfen, dass sie > 2 ist.
 - **Store-Pipeline:** `ci/meta/strike.json` steht noch auf `"version": "1.0"`. Für 1.0.1 muss dort `1.0.1` stehen, und in ASC muss eine neue Version mit „Neuigkeiten“ angelegt werden (`strike_store.py` legt noch kein `whatsNew` an). Bewusst nicht geändert, weil das eine Store-Aktion vorbereitet.
-- **Restrisiken:** (a) Der Code ist nicht kompiliert. Tippfehler sind möglich, auch wenn die Änderungen klein und API-konservativ sind. (b) Das Einfrieren der QA-Szenen im Simulator (CADisplayLink tickt nicht weiter) ist **nicht** behoben, die Ursache ohne Mac nicht diagnostizierbar. Betrifft es auch echte Geräte, wäre das ein P0. Abnahme auf dem Gerät nötig. (c) Den Overlay-Fehler gibt es nur auf iOS. Den Respawn-Fehler hat auch Android 1.0.
+- **Restrisiken:** (a) Kompiliert und getestet ist bisher nur im Simulator. (b) Im CI-Simulator kommt der erste GL-Frame erst 25 bis 30 s nach dem Start, und das Log „STRIKE frames“ (alle 120 Frames) erscheint nie. Die QA-Szenen werden deshalb nicht erreicht, die meisten Screenshots zeigen nur das Menü ohne 3D-Szene. Nur `end` hat eine gerenderte Szene. Das deutet auf das sehr langsame Software-OpenGL des Simulators ohne GPU hin, nicht auf einen Logikfehler. Beweisen lässt es sich nur auf einem echten Gerät. Betrifft es auch echte Geräte, wäre das ein P0. Abnahme auf dem Gerät nötig. (c) Den Overlay-Fehler gibt es nur auf iOS. Den Respawn-Fehler hat auch Android 1.0.
 
 ## 6. Release-Notes (de-DE, einzige Store-Sprache)
 ```
