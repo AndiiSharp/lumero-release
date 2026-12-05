@@ -61,6 +61,9 @@ shot() { # scene wait
   if [ "$1" = "none" ]; then xcrun simctl launch --console-pty --terminate-running-process "$DEV" "$BID" > "$OUT/console-$1.txt" 2>&1 &
   else xcrun simctl launch --console-pty --terminate-running-process "$DEV" "$BID" -qa "$1" > "$OUT/console-$1.txt" 2>&1 & fi
   CPID=$!
+  # 1.2: the CI simulator has no GPU (software GL, ~40 s per full-res frame). Wait for the first presented frame
+  # (QA builds render at 0.2 scale in the simulator), then give the scene a few frames; cap at 120 s.
+  for i in $(seq 1 120); do grep -q "STRIKE first frame" "$OUT/console-$1.txt" 2>/dev/null && break; sleep 1; done
   sleep "$2"
   if xcrun simctl spawn "$DEV" launchctl list | grep -q "$BID"; then
     xcrun simctl io "$DEV" screenshot "$OUT/shots/$1.png" > /dev/null 2>&1
@@ -75,7 +78,7 @@ xcrun simctl launch "$DEV" "$BID" > /dev/null; sleep 20
 xcrun simctl io "$DEV" recordVideo --codec h264 --force "$OUT/demo-video.mp4" > "$OUT/record.log" 2>&1 &
 REC=$!; sleep 2
 shot none 12
-for s in menu loadout settings spawn ads fight hit lane dock score end lineup rounds roundsdead drill drillend dmr dmrads shotgun; do shot $s 15; done
+for s in menu loadout settings spawn ads fight hit lane dock score end lineup rounds roundsdead drill drillend dmr dmrads shotgun; do shot $s 12; done
 shot pause 16
 shot end 18
 sleep 1; kill -INT $REC; wait $REC

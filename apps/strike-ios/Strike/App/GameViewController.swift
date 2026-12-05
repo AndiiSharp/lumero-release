@@ -255,6 +255,14 @@ final class GameViewController: UIViewController, GLKViewDelegate, UiBridge {
         // 1.2: 4x MSAA on "Hoch" against the stair-stepped edges of the block geometry (main cause of the "blurry" look
         // at native resolution: shimmering edges, not resolution). Tile GPUs resolve MSAA on chip.
         glv.drawableMultisample = settings.quality >= 2 ? .multisample4X : .multisampleNone
+        #if DEBUG && targetEnvironment(simulator)
+        // CI simulator has no GPU: the procedural fragment shader costs ~40 s per full-resolution frame there
+        // (measured with QA scene "perf"). QA screenshot runs render at 0.2 scale so scenes appear within seconds.
+        if let qa = Qa.requested, qa != "perf" {
+            glv.contentScaleFactor = UIScreen.main.nativeScale * 0.2
+            glv.drawableMultisample = .multisampleNone
+        }
+        #endif
     }
 
     func glkView(_ view: GLKView, drawIn rect: CGRect) {
