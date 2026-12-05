@@ -1,7 +1,8 @@
 {
   "bundleId": "de.lumvero.strike",
   "slug": "strike",
-  "version": "1.0",
+  "version": "1.0.1",
+  "whatsNew": "• Die Steuerung im Gefecht reagiert jetzt zuverlässig: Stick, Umsehen, Feuer, Zielen und Pause.\n• Nach dem Wiedereinstieg hast du wieder deine Primärwaffe mit voller Munition.\n• Beim ersten Gefecht zeigen kurze Hinweise, wo du dich bewegst, zielst und feuerst.\n• Wenig Munition wird angezeigt, bevor das Magazin leer ist.\n• Einstellungen bleiben auch beim direkten Schließen der App erhalten.\n• Ton nach Anrufen, ruhigere Kamera bei „Bewegung reduzieren“, bessere VoiceOver-Beschriftung.",
   "locale": "de-DE",
   "name": "Lumvero Strike",
   "subtitle": "Offline-Teamgefecht 5 gegen 5",
@@ -16,7 +17,7 @@
   "privacyUrl": "https://andiisharp.github.io/lumero-apps/strike-datenschutz.html",
   "marketingUrl": "https://andiisharp.github.io/lumero-apps/",
   "screenshotDisplay": "APP_IPHONE_67",
-  "releaseType": "MANUAL",
+  "releaseType": "AFTER_APPROVAL",
   "territories": ["DEU", "AUT", "CHE", "LUX", "LIE"],
   "ageOverrides": {
     "violenceCartoonOrFantasy": "FREQUENT_OR_INTENSE",
