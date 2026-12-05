@@ -127,12 +127,12 @@ void main(){
   }
   if (uMode > 0.5) {
     float rim = pow(1.0 - max(dot(n, V), 0.0), 2.2);
-    col += uRim * rim * 0.85 + uRim * 0.06;
+    col += uRim * rim * 1.15 + uRim * 0.10;
     col = mix(col, vec3(1.0, 0.95, 0.9), uFlash * 0.75);
   }
   float dist = length(uCam - vW);
   float f = 1.0 - exp(-pow(dist * uFogD, 1.6));
-  col = mix(col, uFog, clamp(f, 0.0, 0.85));
+  col = mix(col, uFog, clamp(f, 0.0, uMode > 0.5 ? 0.3 : 0.85));   // figures keep their contrast through haze
   frag = vec4(tone(col), uTint.a);
 }
 """

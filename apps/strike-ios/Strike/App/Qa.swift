@@ -48,6 +48,13 @@ enum Qa {
             m.put(m.actors[8], -4.6, 3.45, -PIf / 2)
             aim(p, m.actors[7])
             r.input.ads = true; r.input.fire = true
+        case "lineup":   // 1.2: readability check, three enemies at ~7 / 13 / 20 m down the mid lane, nobody fires
+            m.startNow(); m.freezeBots = true; clearArea(m)
+            m.put(p, -16, 3.3, PIf / 2)
+            m.put(m.actors[6], -9, 2.6, -PIf / 2)
+            m.put(m.actors[7], -3, 4.0, -PIf / 2 - 0.4)
+            m.put(m.actors[8], 4, 2.9, -PIf / 2 + 0.3)
+            p.yaw = PIf / 2; p.pitch = -0.02
         case "score":
             m.startNow(); r.simulate(75); r.showScoreboard = true
         case "end":

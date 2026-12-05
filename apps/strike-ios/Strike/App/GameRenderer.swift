@@ -647,7 +647,7 @@ final class GameRenderer {
     }
 
     private let nordVest: [Float] = [0.30, 0.50, 0.66], suedVest: [Float] = [0.89, 0.34, 0.12]
-    private let nordCloth: [Float] = [0.22, 0.25, 0.30], suedCloth: [Float] = [0.30, 0.26, 0.22]
+    private let nordCloth: [Float] = [0.22, 0.25, 0.30], suedCloth: [Float] = [0.15, 0.14, 0.16]   // 1.2: charcoal, stands off brick/wood
     private let dark: [Float] = [0.12, 0.13, 0.14], glove: [Float] = [0.20, 0.19, 0.17], face: [Float] = [0.26, 0.25, 0.24]
     private let visorN: [Float] = [0.45, 0.85, 1.0], visorS: [Float] = [1.0, 0.7, 0.25]
 

@@ -203,7 +203,7 @@ final class GameViewController: UIViewController, GLKViewDelegate, UiBridge {
         renderer.perfFlags = f
         renderer.hudHidden = name == "noHud"
         glv.contentScaleFactor = UIScreen.main.nativeScale * (name == "quarter" ? 0.5 : CGFloat(settings.renderScale))
-        glv.drawableMultisample = name == "noMsaa" || settings.quality < 2 ? .none : .multisample4X
+        glv.drawableMultisample = name == "noMsaa" || settings.quality < 2 ? .multisampleNone : .multisample4X
         NSLog("STRIKE pf phase %@", name)
     }
 
@@ -249,7 +249,7 @@ final class GameViewController: UIViewController, GLKViewDelegate, UiBridge {
         glv.contentScaleFactor = UIScreen.main.nativeScale * CGFloat(settings.renderScale)
         // 1.2: 4x MSAA on "Hoch" against the stair-stepped edges of the block geometry (main cause of the "blurry" look
         // at native resolution: shimmering edges, not resolution). Tile GPUs resolve MSAA on chip.
-        glv.drawableMultisample = settings.quality >= 2 ? .multisample4X : .none
+        glv.drawableMultisample = settings.quality >= 2 ? .multisample4X : .multisampleNone
     }
 
     func glkView(_ view: GLKView, drawIn rect: CGRect) {
