@@ -12,6 +12,8 @@ final class Settings {
     var difficulty: Difficulty
     var showFps: Bool
     var controlsHintSeen: Bool   // new in 1.0.1 (key "hintControls"); all 1.0 keys are read unchanged
+    var mode: GameMode           // new in 1.2 (key "mode")
+    var bestDrill: Int           // new in 1.2: best TRAINING score (hits)
 
     init() {
         let d = UserDefaults.standard
@@ -23,10 +25,12 @@ final class Settings {
         volume = f("volume", 0.85)
         haptics = b("haptics", true); leftHand = b("leftHand", false)
         quality = i("quality", 2)
-        weapon = WeaponId(rawValue: min(max(i("weapon", 0), 0), 2)) ?? .AR
+        weapon = WeaponId(rawValue: min(max(i("weapon", 0), 0), WeaponId.allCases.count - 1)) ?? .AR
         difficulty = Difficulty(rawValue: min(max(i("difficulty", 1), 0), 2)) ?? .MEDIUM
         showFps = b("showFps", false)
         controlsHintSeen = b("hintControls", false)
+        mode = GameMode(rawValue: min(max(i("mode", 0), 0), GameMode.allCases.count - 1)) ?? .TEAM
+        bestDrill = i("bestDrill", 0)
     }
 
     func save() {
@@ -35,6 +39,7 @@ final class Settings {
         d.set(volume, forKey: "volume"); d.set(haptics, forKey: "haptics"); d.set(leftHand, forKey: "leftHand")
         d.set(quality, forKey: "quality"); d.set(weapon.rawValue, forKey: "weapon"); d.set(difficulty.rawValue, forKey: "difficulty")
         d.set(showFps, forKey: "showFps"); d.set(controlsHintSeen, forKey: "hintControls")
+        d.set(mode.rawValue, forKey: "mode"); d.set(bestDrill, forKey: "bestDrill")
     }
 
     var renderScale: Float { quality == 0 ? 0.62 : (quality == 1 ? 0.8 : 1) }
@@ -71,4 +76,7 @@ final class HudSnap {
     var streakText = ""
     var streakT: Float = 0
     var protect = false
+    var goal = ""                 // 1.2: line under the score (target / round / training)
+    var deadText = ""             // 1.2: banner while the player is down
+    var scope = false             // 1.2: precision rifle fully aimed -> scope overlay
 }

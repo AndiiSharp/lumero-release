@@ -240,6 +240,11 @@ final class GameViewController: UIViewController, GLKViewDelegate, UiBridge {
         case "pause": startMatch("spawn"); DispatchQueue.main.asyncAfter(deadline: .now() + 0.9) { self.openPause() }
         #if DEBUG
         case "perf": startMatch("perf"); hudView.qaSync(); perfStart()
+        // 1.2 scenes: mode / weapon chosen for this run only (not saved)
+        case "rounds", "roundsdead": settings.mode = .ROUNDS; startMatch(qa); hudView.qaSync()
+        case "drill", "drillend": settings.mode = .DRILL; startMatch(qa); hudView.qaSync()
+        case "dmr", "dmrads": settings.weapon = .DMR; startMatch(qa); hudView.qaSync()
+        case "shotgun": settings.weapon = .SHOTGUN; startMatch(qa); hudView.qaSync()
         #endif
         default: startMatch(qa); hudView.qaSync()
         }
@@ -268,7 +273,7 @@ final class GameViewController: UIViewController, GLKViewDelegate, UiBridge {
         hudView.resetControls()
         hudView.layoutButtons()
         screen = .MATCH
-        let cfg = MatchConfig(difficulty: settings.difficulty, weapon: settings.weapon, seed: Int64(DispatchTime.now().uptimeNanoseconds & 0xFFFF))
+        let cfg = MatchConfig.forMode(settings.mode, settings.difficulty, settings.weapon, Int64(DispatchTime.now().uptimeNanoseconds & 0xFFFF))
         renderer.startMatch(cfg, qa)
     }
 
@@ -281,7 +286,7 @@ final class GameViewController: UIViewController, GLKViewDelegate, UiBridge {
         let dim = scrim(UIColor(argb: 0xCC101114))
         let col = vstack()
         col.add(label("PAUSE", 40, Pal.BONE))
-        col.add(label("TEAM-GEFECHT · WERKHOF", 12, GREY_A), gap: 2)
+        col.add(label("\(settings.mode.label) · WERKHOF", 12, GREY_A), gap: 2)
         col.add(primaryButton("FORTSETZEN") { [weak self] in self?.resume() }.size(260, 52), gap: 26)
         col.add(secondaryButton("EINSTELLUNGEN") { [weak self] in self?.showSettings(.PAUSE) }.size(260, 46), gap: 10)
         col.add(secondaryButton("MATCH BEENDEN") { [weak self] in self?.backToMenu() }.size(260, 46), gap: 10)
@@ -324,25 +329,32 @@ final class GameViewController: UIViewController, GLKViewDelegate, UiBridge {
 
         let col = vstack(.leading)
         col.add(label("LUMVERO", 14, Pal.ORANGE, spacing: 0.45))
-        col.add(label("STRIKE", 58, Pal.BONE, spacing: 0.04), gap: -6)
+        col.add(label("STRIKE", 46, Pal.BONE, spacing: 0.04), gap: -6)
         col.add(label("Offline-Taktikgefecht · Karte „Werkhof“", 13, GREY_B, bold: false), gap: -2)
         let bar = UIView(); bar.backgroundColor = Pal.ORANGE
-        col.add(bar.size(56, 3), gap: 12)
-        col.add(label("TEAM-GEFECHT  5 GEGEN 5  ·  BIS 30 AUSSCHALTUNGEN", 11, GREY_A, spacing: 0.08), gap: 12)
-        col.add(primaryButton("GEFECHT STARTEN") { [weak self] in self?.startMatch() }.size(300, 54), gap: 12)
+        col.add(bar.size(56, 3), gap: 8)
+        // 1.2: mode first, then the one big action. The line under the selector says what the mode is about.
+        col.add(label("MODUS", 10, GREY_A, spacing: 0.2), gap: 12)
+        let blurb = label(settings.mode.blurb, 12, GREY_B, bold: false)
+        col.add(segmented(GameMode.allCases.map { $0.label }, settings.mode.rawValue) { [weak self] i in
+            guard let s = self else { return }
+            s.settings.mode = GameMode(rawValue: i) ?? .TEAM; s.settings.save(); blurb.text = s.settings.mode.blurb
+        }.size(330, 38), gap: 6)
+        col.add(blurb, gap: 6)
+        col.add(primaryButton("SPIELEN") { [weak self] in self?.startMatch() }.size(330, 54), gap: 10)
         let row = hstack(10)
-        row.addArrangedSubview(secondaryButton("AUSRÜSTUNG") { [weak self] in self?.showLoadout() }.size(145, 44))
-        row.addArrangedSubview(secondaryButton("EINSTELLUNGEN") { [weak self] in self?.showSettings(.MAIN) }.size(145, 44))
+        row.addArrangedSubview(secondaryButton("AUSRÜSTUNG") { [weak self] in self?.showLoadout() }.size(160, 44))
+        row.addArrangedSubview(secondaryButton("EINSTELLUNGEN") { [weak self] in self?.showSettings(.MAIN) }.size(160, 44))
         col.add(row, gap: 10)
-        col.add(label("SCHWIERIGKEIT", 10, GREY_A, spacing: 0.2), gap: 14)
+        col.add(label("GEGNER", 10, GREY_A, spacing: 0.2), gap: 12)
         col.add(segmented(Difficulty.allCases.map { $0.label }, settings.difficulty.rawValue) { [weak self] i in
             guard let s = self else { return }
             s.settings.difficulty = Difficulty(rawValue: i) ?? .MEDIUM; s.settings.save()
-        }.size(300, 36), gap: 6)
+        }.size(330, 36), gap: 6)
         col.translatesAutoresizingMaskIntoConstraints = false
         root.addSubview(col)
         NSLayoutConstraint.activate([col.leadingAnchor.constraint(equalTo: root.safeAreaLayoutGuide.leadingAnchor, constant: 32),
-                                     col.topAnchor.constraint(equalTo: root.topAnchor, constant: 22)])
+                                     col.topAnchor.constraint(equalTo: root.topAnchor, constant: 14)])
 
         let spec = Weapons.of(settings.weapon)
         let card = vstack(.leading)
@@ -352,7 +364,7 @@ final class GameViewController: UIViewController, GLKViewDelegate, UiBridge {
         card.pin(bg); card.sendSubviewToBack(bg)
         card.add(label("PRIMÄRWAFFE", 10, Pal.ORANGE, spacing: 0.2))
         card.add(label(spec.name, 26, Pal.BONE))
-        card.add(label(spec.cls + " · Zweitwaffe: " + (spec.id == .PISTOL ? "RASPEL" : "LOT"), 11, GREY_B, bold: false))
+        card.add(label(spec.cls + " · Zweitwaffe: " + Weapons.of(Weapons.secondaryOf(spec.id)).name, 11, GREY_B, bold: false))
         for (n, v) in statList(spec) { card.add(statBar(n, v).size(220, 14), gap: 5) }
         card.translatesAutoresizingMaskIntoConstraints = false
         root.addSubview(card)
@@ -377,10 +389,11 @@ final class GameViewController: UIViewController, GLKViewDelegate, UiBridge {
         let col = vstack()
         col.add(label("AUSRÜSTUNG", 30, Pal.BONE))
         col.add(label("Primärwaffe wählen – die Zweitwaffe wird automatisch ergänzt.", 12, GREY_B, bold: false), gap: 2)
-        let row = hstack(12)
+        let row = hstack(8)
         row.alignment = .fill
         var cards: [TapView] = []
-        let cw: CGFloat = min(220, (view.bounds.width - 2 * max(safeL, safeR) - 40) / 3)
+        let n = CGFloat(WeaponId.allCases.count)
+        let cw: CGFloat = min(180, (view.bounds.width - 2 * max(safeL, safeR) - 24 - 8 * (n - 1)) / n)
         func paint() {
             for (k, c) in cards.enumerated() {
                 let sel = k == settings.weapon.rawValue
@@ -394,14 +407,17 @@ final class GameViewController: UIViewController, GLKViewDelegate, UiBridge {
             let c = TapView()
             let inner = vstack(.leading)
             inner.add(label(spec.cls.uppercased(), 10, Pal.ORANGE, spacing: 0.15))
-            inner.add(label(spec.name, 24, Pal.BONE))
-            inner.add(label("\(spec.mag) Schuss · \(Int(spec.rpm))/min · \(spec.auto ? "Auto" : "Einzel")", 11, GREY_B, bold: false))
-            for (n, v) in statList(spec) { inner.add(statBar(n, v).size(cw - 28, 14), gap: 5) }
+            inner.add(label(spec.name, 22, Pal.BONE))
+            inner.add(label("\(spec.mag) Schuss · \(Int(spec.rpm))/min · \(spec.auto ? "Auto" : "Einzel")", 10.5, GREY_B, bold: false))
+            let role = label(spec.role, 10.5, Pal.BONE, bold: false)
+            role.numberOfLines = 2; role.preferredMaxLayoutWidth = cw - 24
+            inner.add(role.size(cw - 24, 28), gap: 4)
+            for (n, v) in statList(spec) { inner.add(statBar(n, v).size(cw - 24, 14), gap: 4) }
             inner.isUserInteractionEnabled = false
-            c.pin(inner, UIEdgeInsets(top: 12, left: 14, bottom: 14, right: 14))
+            c.pin(inner, UIEdgeInsets(top: 10, left: 12, bottom: 12, right: 12))
             c.size(cw, nil)
             c.isAccessibilityElement = true
-            c.accessibilityLabel = "\(spec.name), \(spec.cls), \(spec.mag) Schuss, \(spec.auto ? "Automatik" : "Einzelfeuer")"
+            c.accessibilityLabel = "\(spec.name), \(spec.cls), \(spec.mag) Schuss, \(spec.auto ? "Automatik" : "Einzelfeuer"). \(spec.role)"
             c.onTap = { [weak self] in
                 guard let s = self else { return }
                 s.click(); s.settings.weapon = id; s.settings.save(); s.renderer.menuWeapon = id; paint()
@@ -470,12 +486,20 @@ final class GameViewController: UIViewController, GLKViewDelegate, UiBridge {
         let p = m.player
         let dim = scrim(UIColor(argb: 0xE6101114))
         let col = vstack()
-        let (title, color): (String, UIColor) = m.winner == 0 ? ("SIEG", Pal.ORANGE) : (m.winner == 1 ? ("NIEDERLAGE", GREY_B) : ("UNENTSCHIEDEN", Pal.BONE))
+        let drill = m.mode == .DRILL
+        var newBest = false
+        if drill && p.kills > settings.bestDrill { settings.bestDrill = p.kills; settings.save(); newBest = true }
+        let (title, color): (String, UIColor) = drill ? (newBest ? "NEUER BESTWERT" : "TRAINING BEENDET", Pal.ORANGE)
+            : (m.winner == 0 ? ("SIEG", Pal.ORANGE) : (m.winner == 1 ? ("NIEDERLAGE", GREY_B) : ("UNENTSCHIEDEN", Pal.BONE)))
         col.add(label(title, 54, color, spacing: 0.05))
         let score = hstack()
-        score.addArrangedSubview(label("NORDLICHT  ", 15, Pal.BLUE_L))
-        score.addArrangedSubview(label("\(m.score[0])  :  \(m.score[1])", 22, Pal.BONE))
-        score.addArrangedSubview(label("  SÜDWALL", 15, Pal.ORANGE))
+        if drill {
+            score.addArrangedSubview(label("\(p.kills) AUSSCHALTUNGEN IN 60 S  ·  BESTWERT \(settings.bestDrill)", 16, Pal.BONE))
+        } else {
+            score.addArrangedSubview(label("NORDLICHT  ", 15, Pal.BLUE_L))
+            score.addArrangedSubview(label("\(m.score[0])  :  \(m.score[1])", 22, Pal.BONE))
+            score.addArrangedSubview(label(m.mode == .ROUNDS ? "  SÜDWALL  ·  RUNDEN" : "  SÜDWALL", 15, Pal.ORANGE))
+        }
         col.add(score)
         let stats = hstack(12)
         let kd: Float = p.deaths == 0 ? Float(p.kills) : Float(p.kills) / Float(p.deaths)
@@ -489,7 +513,7 @@ final class GameViewController: UIViewController, GLKViewDelegate, UiBridge {
             stats.addArrangedSubview(c.size(108, nil))
         }
         col.add(stats, gap: 16)
-        if let best = m.actors.max(by: { $0.kills < $1.kills }) {
+        if !drill, let best = m.actors.max(by: { $0.kills < $1.kills }) {
             col.add(label("Bester Spieler: \(best.name) (\(best.kills) Ausschaltungen)", 12, GREY_B, bold: false), gap: 12)
         }
         let row = hstack(12)

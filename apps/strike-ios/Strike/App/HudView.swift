@@ -205,6 +205,7 @@ final class HudView: UIView {
         if !s.inMatch || r.hudHidden { if settings.showFps { drawFps(s) }; return }
         let W = bounds.width, H = bounds.height
         let cx = W / 2, cy = H / 2
+        if s.alive && s.scope { drawScope(c, W, H, cx, cy) }
         if s.alive {
             if s.health < 40 { vignette(c, W, H, CGFloat((40 - s.health) / 40)) }
             drawCrosshair(c, s, cx, cy, H)
@@ -218,6 +219,28 @@ final class HudView: UIView {
         drawBanners(c, s, W, H)
         if r.showScoreboard || s.phase == 2 { drawScoreboard(c, s, W, H) }
         if settings.showFps { drawFps(s) }
+    }
+
+    /// 1.2 precision-rifle scope: dark mask with a round window, thin cross with open centre, orange dot.
+    private func drawScope(_ c: CGContext, _ W: CGFloat, _ H: CGFloat, _ cx: CGFloat, _ cy: CGFloat) {
+        let r = H * 0.44
+        c.saveGState()
+        c.addRect(CGRect(x: 0, y: 0, width: W, height: H))
+        c.addEllipse(in: CGRect(x: cx - r, y: cy - r, width: r * 2, height: r * 2))
+        c.setFillColor(UIColor(argb: 0xF00B0C0E).cgColor)
+        c.fillPath(using: .evenOdd)
+        c.setStrokeColor(UIColor(argb: 0xFF0B0C0E).cgColor); c.setLineWidth(10)
+        c.strokeEllipse(in: CGRect(x: cx - r, y: cy - r, width: r * 2, height: r * 2))
+        c.setStrokeColor(UIColor(argb: 0xE6101114).cgColor); c.setLineWidth(1.6)
+        let g: CGFloat = 14
+        line(c, cx - r, cy, cx - g, cy); line(c, cx + g, cy, cx + r, cy)
+        line(c, cx, cy - r, cx, cy - g); line(c, cx, cy + g, cx, cy + r)
+        c.setLineWidth(4)
+        line(c, cx - r, cy, cx - r * 0.55, cy); line(c, cx + r * 0.55, cy, cx + r, cy)
+        line(c, cx, cy + r * 0.55, cx, cy + r)
+        c.setFillColor(Pal.ORANGE.cgColor)
+        circle(c, cx, cy, 2.2, fill: true)
+        c.restoreGState()
     }
 
     private func drawFps(_ s: HudSnap) { text("\(s.fps) FPS", 120, 22, 11, UIColor(argb: 0xAAE8E4DA)) }
@@ -287,7 +310,7 @@ final class HudView: UIView {
         text("\(s.scoreS)", cx + 70, y + 19, 16, Pal.BONE, .center)
         let t = Int(s.timeLeft)
         text(String(format: "%d:%02d", t / 60, t % 60), cx, y + 18.5, 15, Pal.BONE, .center)
-        text("ZIEL \(s.scoreLimit)", cx, y + hgt + 11, 9, UIColor(argb: 0xB3E8E4DA), .center)
+        text(s.goal.isEmpty ? "ZIEL \(s.scoreLimit)" : s.goal, cx, y + hgt + 11, 9, UIColor(argb: 0xB3E8E4DA), .center)
     }
 
     private func teamCol(_ team: Int, _ a: Int) -> UIColor { team == 0 ? UIColor.argb(a, 127, 178, 219) : UIColor.argb(a, 240, 120, 70) }
@@ -410,7 +433,7 @@ final class HudView: UIView {
         if !s.alive && s.phase != 2 {
             c.setFillColor(UIColor(argb: 0x88101114).cgColor)
             c.fill(CGRect(x: 0, y: H - 70, width: W, height: 70))
-            text(String(format: "AUSGESCHALTET · Wiedereinstieg in %.1f s", max(0, s.respawnT)), W / 2, H - 30, 15, Pal.BONE, .center)
+            text(s.deadText.isEmpty ? String(format: "AUSGESCHALTET · Wiedereinstieg in %.1f s", max(0, s.respawnT)) : s.deadText, W / 2, H - 30, 15, Pal.BONE, .center)
         }
     }
 

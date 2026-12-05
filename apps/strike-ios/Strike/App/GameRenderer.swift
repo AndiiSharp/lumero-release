@@ -263,7 +263,7 @@ final class GameRenderer {
             input.swapReq = false
             let cur = p.weapon.spec.id
             let primary = settings.weapon
-            let secondary: WeaponId = primary == .PISTOL ? .SMG : .PISTOL
+            let secondary = Weapons.secondaryOf(primary)
             m.swapTo(cur == primary ? secondary : primary)
         }
         m.look(look.0, look.1)
@@ -292,31 +292,35 @@ final class GameRenderer {
     // ---------------------------------------------------------------- events
     private func handleEvents(_ m: Match, quiet: Bool) {
         let p = m.player
+        sounded.removeAll(keepingCapacity: true)
         for ev in m.events {
             switch ev {
             case let .shot(shooterId, _, to, weapon, _):
                 let shooter = m.actors[shooterId]
+                let first = sounded.insert(shooterId).inserted   // a shotgun blast is several shot events: one sound, one kick
+                let heavy = weapon == .SHOTGUN || weapon == .DMR
                 if shooter.isPlayer {
                     muzzleFlashT = 0.055
                     muzzleRot = rnd.nextFloat() * 6.28
                     kickAnim = 1
-                    shake = max(shake, 0.25)
-                    tracers.append(Tracer(muzzleWorld, to, 0, 0.018, 1, 0.86, 0.55))
-                    if !quiet {
-                        let s: Audio.S = weapon == .AR ? .AR : (weapon == .SMG ? .SMG : .PISTOL)
-                        audio.play(s, 0.95, 0, 0.97 + rnd.nextFloat() * 0.06)
-                        haptics.pulse(9, 60)
+                    shake = max(shake, heavy ? 0.5 : 0.25)
+                    tracers.append(Tracer(muzzleWorld, to, 0, weapon == .SHOTGUN ? 0.01 : 0.018, 1, 0.86, 0.55))
+                    if !quiet && first {
+                        let (s, rate) = shotSound(weapon)
+                        audio.play(s, 0.95, 0, rate * (0.97 + rnd.nextFloat() * 0.06))
+                        haptics.pulse(heavy ? 22 : 9, heavy ? 160 : 60)
                     }
                 } else {
                     let gf = shooter.pose.gunFront
                     flashes.append((gf, 0.06))
                     tracers.append(Tracer(gf, to, 0, 0.022, 1, 0.78, 0.45))
-                    if !quiet {
+                    if !quiet && first {
                         let d = (shooter.feet - p.feet).len()
                         let vol = clamp(1.15 - d / 38, 0.1, 0.85)
                         let rel = wrapAngle(yawTo(shooter.x - p.x, shooter.z - p.z) - m.viewYaw())
-                        let s: Audio.S = d < 16 ? (weapon == .SMG ? .SMG : (weapon == .PISTOL ? .PISTOL : .AR)) : .FAR
-                        audio.play(s, vol * 0.8, sinf(rel), 0.94 + rnd.nextFloat() * 0.1)
+                        let (s0, rate) = shotSound(weapon)
+                        let s: Audio.S = d < 16 ? s0 : .FAR
+                        audio.play(s, vol * 0.8, sinf(rel), (d < 16 ? rate : 1) * (0.94 + rnd.nextFloat() * 0.1))
                     }
                 }
             case let .impact(pos, n):
@@ -388,9 +392,28 @@ final class GameRenderer {
             case .swap: if !quiet { audio.play(.SWAP, 0.7) }
             case .roundStart: if !quiet { audio.play(.START, 0.6); haptics.pulse(30, 120) }
             case .roundEnd: if !quiet { audio.play(.END, 0.7) }
+            case let .roundWon(team, round):
+                if m.phase != .END {
+                    streakText = team == 0 ? "RUNDE \(round) GEWONNEN" : (team == 1 ? "RUNDE \(round) VERLOREN" : "RUNDE \(round) UNENTSCHIEDEN")
+                    streakT = 3.2; streak = 0
+                    if !quiet { audio.play(team == 0 ? .KILL : .END, 0.7) }
+                }
             }
         }
         m.events.removeAll(keepingCapacity: true)
+    }
+
+    private var sounded = Set<Int>()
+
+    /// Precision rifle fully aimed: the HUD draws the scope, the 3D gun would only block the view.
+    private func scoped(_ m: Match) -> Bool { m.player.weapon.spec.id == .DMR && m.adsT > 0.85 }
+
+    /// Synth sample + playback rate per weapon (the two 1.2 weapons reuse samples at another pitch).
+    private func shotSound(_ w: WeaponId) -> (Audio.S, Float) {
+        switch w {
+        case .AR: return (.AR, 1); case .SMG: return (.SMG, 1); case .PISTOL: return (.PISTOL, 1)
+        case .DMR: return (.AR, 0.72); case .SHOTGUN: return (.PISTOL, 0.6)
+        }
     }
 
     private func updateFx(_ dt: Float) {
@@ -623,7 +646,7 @@ final class GameRenderer {
 
         // viewmodel pass: own depth, own projection, own lights
         glClear(GLbitfield(GL_DEPTH_BUFFER_BIT))
-        if let m = m, m.player.alive { drawViewmodel(m) }
+        if let m = m, m.player.alive, !scoped(m) { drawViewmodel(m) }
         else if mode == .MENU { drawMenuWeapon() }
     }
 
@@ -857,7 +880,15 @@ final class GameRenderer {
         s.inMatch = true
         s.phase = m.phase == .COUNTDOWN ? 0 : (m.phase == .LIVE ? 1 : 2)
         s.countdown = m.countdown
-        s.timeLeft = max(0, m.cfg.timeLimit - m.time)
+        s.timeLeft = m.timeLeft()
+        switch m.mode {
+        case .TEAM: s.goal = "ZIEL \(m.cfg.scoreLimit)"
+        case .ROUNDS: s.goal = "RUNDE \(m.round) · ZIEL \(m.cfg.scoreLimit)"
+        case .DRILL: s.goal = "TRAINING · TREFFER ZÄHLEN"
+        }
+        s.deadText = m.mode == .ROUNDS ? "AUSGESCHIEDEN · noch \(m.alive(0)) im Team · \(m.alive(1)) Gegner"
+            : String(format: "AUSGESCHALTET · Wiedereinstieg in %.1f s", max(0, p.respawnT))
+        s.scope = scoped(m)
         s.scoreN = m.score[0]; s.scoreS = m.score[1]; s.scoreLimit = m.cfg.scoreLimit
         s.health = p.health; s.alive = p.alive; s.respawnT = p.respawnT
         s.mag = w.mag; s.reserve = w.reserve; s.magSize = w.spec.mag

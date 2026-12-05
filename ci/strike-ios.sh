@@ -75,7 +75,7 @@ xcrun simctl launch "$DEV" "$BID" > /dev/null; sleep 20
 xcrun simctl io "$DEV" recordVideo --codec h264 --force "$OUT/demo-video.mp4" > "$OUT/record.log" 2>&1 &
 REC=$!; sleep 2
 shot none 12
-for s in menu loadout settings spawn ads fight hit lane dock score; do shot $s 15; done
+for s in menu loadout settings spawn ads fight hit lane dock score end lineup rounds roundsdead drill drillend dmr dmrads shotgun; do shot $s 15; done
 shot pause 16
 shot end 18
 sleep 1; kill -INT $REC; wait $REC

@@ -55,6 +55,39 @@ enum Qa {
             m.put(m.actors[7], -3, 4.0, -PIf / 2 - 0.4)
             m.put(m.actors[8], 4, 2.9, -PIf / 2 + 0.3)
             p.yaw = PIf / 2; p.pitch = -0.02
+        case "rounds":   // round 2 under way, two enemies and one ally down
+            m.startNow()
+            for a in m.actors where a.team == 1 { m.damage(a, p, 999, .TORSO, a.chest) }   // win round 1
+            for _ in 0..<(60 * 5) { m.step(1 / 60) }
+            m.damage(m.actors[5], p, 999, .TORSO, m.actors[5].chest)
+            m.damage(m.actors[6], p, 999, .TORSO, m.actors[6].chest)
+            m.damage(m.actors[2], m.actors[7], 999, .TORSO, m.actors[2].chest)
+            m.freezeBots = true
+            m.put(p, -16, 3.3, PIf / 2)
+        case "roundsdead":   // player out, round goes on
+            m.startNow(); m.freezeBots = true
+            m.damage(p, m.actors[6], 999, .TORSO, p.chest)
+            for _ in 0..<90 { m.step(1 / 60) }
+        case "drill":
+            m.startNow()
+            m.put(p, -16, 3.3, PIf / 2)
+            for _ in 0..<(60 * 6) { m.step(1 / 60) }
+            m.events.removeAll()
+        case "drillend":
+            m.startNow(); r.simulate(61)
+        case "dmr", "shotgun":
+            m.startNow(); m.freezeBots = true; clearArea(m)
+            m.put(p, -16, 3.3, PIf / 2)
+            m.put(m.actors[6], scene == "dmr" ? -2 : -11.5, 3.2, -PIf / 2)
+            aim(p, m.actors[6])
+            p.spawnProtect = 0
+        case "dmrads":
+            m.startNow(); m.freezeBots = true; clearArea(m)
+            m.put(p, -16, 3.3, PIf / 2)
+            m.put(m.actors[6], 4, 2.9, -PIf / 2)
+            let d = m.actors[6].pose.head - p.eye
+            p.yaw = yawTo(d.x, d.z); p.pitch = pitchTo(d.y, d.lenXZ())
+            r.input.ads = true
         case "score":
             m.startNow(); r.simulate(75); r.showScoreboard = true
         case "end":

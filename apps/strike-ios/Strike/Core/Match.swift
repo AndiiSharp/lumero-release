@@ -15,6 +15,17 @@ enum Difficulty: Int, CaseIterable {
 
 enum Phase { case COUNTDOWN, LIVE, END }
 
+/// 1.2 game modes. Raw value = settings index.
+enum GameMode: Int, CaseIterable {
+    case TEAM = 0, ROUNDS, DRILL
+    var label: String { ["TEAM-GEFECHT", "AUSSCHALTUNG", "TRAINING"][rawValue] }
+    var blurb: String {
+        ["5 gegen 5 · Wiedereinstieg · bis 30 Ausschaltungen",
+         "5 gegen 5 · kein Wiedereinstieg · 4 Rundensiege",
+         "60 Sekunden · Gegner schießen nicht zurück · Treffer zählen"][rawValue]
+    }
+}
+
 struct MatchConfig {
     var difficulty: Difficulty = .MEDIUM
     var weapon: WeaponId = .AR
@@ -23,6 +34,18 @@ struct MatchConfig {
     var seed: Int64 = 7
     var perTeam = 5
     var countdown: Float = 3
+    var mode: GameMode = .TEAM
+    var roundTime: Float = 75     // ROUNDS: one round, decided by survivors when it runs out
+
+    static func forMode(_ mode: GameMode, _ difficulty: Difficulty, _ weapon: WeaponId, _ seed: Int64) -> MatchConfig {
+        switch mode {
+        case .TEAM: return MatchConfig(difficulty: difficulty, weapon: weapon, seed: seed)
+        case .ROUNDS: return MatchConfig(difficulty: difficulty, weapon: weapon, scoreLimit: 4, timeLimit: 1e9, seed: seed, mode: .ROUNDS)
+        case .DRILL: return MatchConfig(difficulty: difficulty, weapon: weapon, scoreLimit: 100000, timeLimit: 60, seed: seed, mode: .DRILL)
+        }
+    }
+    /// Allies incl. the player / enemies.
+    func teamSize(_ team: Int) -> Int { team == 0 && mode == .DRILL ? 1 : perTeam }
 }
 
 enum Ev {
@@ -36,6 +59,8 @@ enum Ev {
     case swap(actor: Int)
     case roundStart
     case roundEnd(winner: Int)
+    /// ROUNDS: one round decided (team, or -1 draw); the match goes on unless roundEnd follows.
+    case roundWon(team: Int, round: Int)
 }
 
 enum BotState { case PATROL, HOLD, ENGAGE, COVER, RELOAD_COVER, SEARCH, FLANK }
@@ -127,6 +152,10 @@ final class Match {
     var autoFireDelay: Float = 0
     var assistTarget = -1
     var playerAmmo: [WeaponId: (Int, Int)] = [:]
+    // ROUNDS
+    var round = 1
+    var roundT: Float = 0
+    var mode: GameMode { cfg.mode }
 
     init(_ cfg: MatchConfig, _ map: GameMap = Match.sharedMap) {
         self.cfg = cfg
@@ -135,7 +164,7 @@ final class Match {
         countdown = cfg.countdown
         var id = 0
         for team in 0...1 {
-            for k in 0..<cfg.perTeam {
+            for k in 0..<cfg.teamSize(team) {
                 let isPlayer = team == 0 && k == 0
                 let w: WeaponId = isPlayer ? cfg.weapon : (k % 3 == 2 ? .SMG : .AR)
                 let a = Actor(id, team, isPlayer, Match.NAMES[team][k], w)
@@ -144,13 +173,19 @@ final class Match {
                 id += 1
             }
         }
-        for a in actors {
-            let list = map.spawns[a.team]
-            let sp = list[(a.team == 0 ? a.id : a.id - cfg.perTeam) % list.count]
-            place(a, sp)
-        }
+        for a in actors { place(a, startSpawn(a)) }
         updatePoses()
     }
+
+    private func startSpawn(_ a: Actor) -> V3 {
+        let list = map.spawns[a.team]
+        return list[(a.team == 0 ? a.id : a.id - cfg.teamSize(0)) % list.count]
+    }
+
+    func alive(_ team: Int) -> Int { actors.reduce(0) { $0 + ($1.team == team && $1.alive ? 1 : 0) } }
+
+    /// Seconds left on the clock the HUD shows (match clock, or the round clock in ROUNDS).
+    func timeLeft() -> Float { mode == .ROUNDS ? max(0, cfg.roundTime - roundT) : max(0, cfg.timeLimit - time) }
 
     private func place(_ a: Actor, _ p: V3) {
         a.x = p.x; a.z = p.z; a.y = map.supportHeight(p.x, p.z, 0.5)
@@ -215,17 +250,20 @@ final class Match {
         a.shots += 1
         a.kick = 1
         a.sprint = false
-        let ang = rnd.nextFloat() * 2 * PIf
-        let rad = sqrtf(rnd.nextFloat()) * spread
-        let d = forward(yaw + cosf(ang) * rad, pitch + sinf(ang) * rad)
         let o = a.eye
-        let tr = trace(a, o, d, 140)
-        let end = o + d * tr.t
-        events.append(.shot(shooter: a.id, from: o, to: end, weapon: w.spec.id, hitActor: tr.actor >= 0))
-        if tr.actor >= 0 {
-            damage(actors[tr.actor], a, w.spec.damageAt(tr.t) * tr.zone.mul, tr.zone, end)
-        } else if tr.t < 139 {
-            events.append(.impact(pos: end, normal: tr.normal))
+        for _ in 0..<w.spec.pellets {
+            let ang = rnd.nextFloat() * 2 * PIf
+            // pellets: ring-ish pattern plus jitter, so a centred shotgun blast is reliable up close
+            let rad = w.spec.pellets > 1 ? spread * (0.35 + 0.65 * sqrtf(rnd.nextFloat())) : sqrtf(rnd.nextFloat()) * spread
+            let d = forward(yaw + cosf(ang) * rad, pitch + sinf(ang) * rad)
+            let tr = trace(a, o, d, 140)
+            let end = o + d * tr.t
+            events.append(.shot(shooter: a.id, from: o, to: end, weapon: w.spec.id, hitActor: tr.actor >= 0))
+            if tr.actor >= 0 {
+                damage(actors[tr.actor], a, w.spec.damageAt(tr.t) * tr.zone.mul, tr.zone, end)
+            } else if tr.t < 139 {
+                events.append(.impact(pos: end, normal: tr.normal))
+            }
         }
         for b in actors {
             guard let br = b.brain else { continue }
@@ -265,13 +303,29 @@ final class Match {
             v.health = 0
             v.alive = false
             v.deathT = 0
-            v.respawnT = 3.2
+            switch mode { case .TEAM: v.respawnT = 3.2; case .ROUNDS: v.respawnT = 1e9; case .DRILL: v.respawnT = 1.4 }
             v.deaths += 1
             src.kills += 1
-            score[src.team] += 1
             events.append(.kill(killer: src.id, victim: v.id, weapon: src.weapon.spec.id, head: zone == .HEAD))
-            if score[src.team] >= cfg.scoreLimit { end() }
+            if mode == .ROUNDS {
+                if alive(v.team) == 0 { roundOver(src.team) }
+            } else {
+                score[src.team] += 1
+                if score[src.team] >= cfg.scoreLimit { end() }
+            }
         }
+    }
+
+    /// ROUNDS: `team` takes the round (-1 = draw). Everyone comes back at the start spawns after the countdown.
+    private func roundOver(_ team: Int) {
+        if team >= 0 { score[team] += 1 }
+        events.append(.roundWon(team: team, round: round))
+        if team >= 0 && score[team] >= cfg.scoreLimit { end(); return }
+        round += 1
+        roundT = 0
+        phase = .COUNTDOWN
+        countdown = cfg.countdown + 1
+        for a in actors { respawn(a, atStart: true) }
     }
 
     private func end() {
@@ -292,7 +346,13 @@ final class Match {
             if countdown <= 0 { phase = .LIVE; events.append(.roundStart) }
         case .LIVE:
             time += dt
-            if time >= cfg.timeLimit { end() }
+            if mode == .ROUNDS {
+                roundT += dt
+                if roundT >= cfg.roundTime {
+                    let a0 = alive(0), a1 = alive(1)
+                    roundOver(a0 > a1 ? 0 : (a1 > a0 ? 1 : -1))
+                }
+            } else if time >= cfg.timeLimit { end() }
         case .END: break
         }
         let live = phase == .LIVE
@@ -329,11 +389,11 @@ final class Match {
         a.moveBlend = approach(a.moveBlend, clamp(a.speed / 4, 0, 1), dt * 5)
     }
 
-    func respawn(_ a: Actor) {
+    func respawn(_ a: Actor, atStart: Bool = false) {
         let list = map.spawns[a.team]
-        var best = list[0]
+        var best = atStart ? startSpawn(a) : list[0]
         var bestScore: Float = -1e9
-        for p in list {
+        for p in list where !atStart {
             var minD: Float = 1e9
             var seen = false
             for e in actors where e.alive && enemyOf(a, e) {
@@ -491,7 +551,7 @@ final class Match {
             br.reaction -= dt
             let aligned = abs(wrapAngle(ty - a.yaw)) < 6 * DEG
             if br.burstPause > 0 { br.burstPause -= dt }
-            if br.reaction <= 0 && aligned && br.burstPause <= 0 && w.canFire() && a.spawnProtect <= 0 {
+            if br.reaction <= 0 && aligned && br.burstPause <= 0 && w.canFire() && a.spawnProtect <= 0 && mode != .DRILL {
                 if br.burstLeft <= 0 { br.burstLeft = 3 + br.rnd.nextInt(d == .HARD ? 5 : 3) }
                 fire(a, a.yaw, a.pitch, w.spec.spreadHip * 0.35 * d.spreadMul + (a.speed > 1 ? w.spec.spreadMove * 0.4 : 0))
                 br.burstLeft -= 1
