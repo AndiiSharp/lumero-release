@@ -43,6 +43,23 @@ def cmd_age():
     print("app info:", json.dumps(asc.req("GET", f"/v1/appInfos/{info['id']}")["data"]["attributes"])[:600])
 
 
+def cmd_release():
+    """Release the version that is PENDING_DEVELOPER_RELEASE (manual release type)."""
+    m = meta()
+    app = asc.app_of(m)
+    vs = asc.get_all(f"/v1/apps/{app['id']}/appStoreVersions?filter[platform]=IOS")
+    v = next((x for x in vs if x["attributes"]["versionString"] == m["version"]
+              and x["attributes"]["appStoreState"] == "PENDING_DEVELOPER_RELEASE"), None)
+    if not v:
+        raise SystemExit("no version %s in PENDING_DEVELOPER_RELEASE: %s" % (m["version"],
+            [(x["attributes"]["versionString"], x["attributes"]["appStoreState"]) for x in vs]))
+    d = asc.req("POST", "/v1/appStoreVersionReleaseRequests", {"data": {"type": "appStoreVersionReleaseRequests",
+        "relationships": {"appStoreVersion": {"data": {"type": "appStoreVersions", "id": v["id"]}}}}})
+    print("RELEASE_REQUESTED", m["bundleId"], m["version"], d["data"]["id"])
+    now = asc.req("GET", f"/v1/appStoreVersions/{v['id']}")["data"]["attributes"]["appStoreState"]
+    print("version state now:", now)
+
+
 def cmd_setup(shotdir):
     base.cmd_setup(shotdir)
     cmd_age()
@@ -51,4 +68,4 @@ def cmd_setup(shotdir):
 if __name__ == "__main__":
     c, a = sys.argv[1], sys.argv[2:]
     {"bundle": cmd_bundle, "setup": cmd_setup, "age": cmd_age, "pricing": base.cmd_pricing, "attach": base.cmd_attach,
-     "submit": base.cmd_submit, "status": base.cmd_status}[c](*a)
+     "submit": base.cmd_submit, "status": base.cmd_status, "release": cmd_release}[c](*a)
