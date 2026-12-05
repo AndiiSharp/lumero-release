@@ -54,6 +54,12 @@ final class GameRenderer {
     var showScoreboard = false
     var hudHidden = false
     private(set) var match: Match? = nil
+
+    // Frame diagnostics (QA scene "perf", DEBUG builds): skip parts of the frame and time CPU / GPU separately.
+    struct PerfFlags { var noScene = false, noShadows = false, noFx = false }
+    var perfFlags = PerfFlags()
+    var perfMeasure = false
+    private(set) var tSimMs: Double = 0, tCpuMs: Double = 0, tGpuMs: Double = 0, simSteps = 0
     let input = Input()
 
     private let settings: Settings, audio: Audio, haptics: Haptics
@@ -204,24 +210,47 @@ final class GameRenderer {
     // ---------------------------------------------------------------- frame
     func drawFrame() {
         let now = CACurrentMediaTime()
-        let dt = min(0.05, Float(now - last))
+        // 1.2: the game clock follows real time down to 5 fps (simulation in sub-steps), so a slow frame no longer
+        // turns into slow motion. Above 0.2 s (stall, debugger) the rest is dropped.
+        let real = min(0.2, Float(now - last))
+        let dt = min(0.05, real)
         last = now
-        clock += dt
-        fpsAcc += dt; fpsN += 1
+        clock += real
+        fpsAcc += real; fpsN += 1
         if fpsAcc >= 0.5 { fps = Int(Float(fpsN) / fpsAcc); fpsAcc = 0; fpsN = 0 }
 
         let m = match
+        let t0 = CACurrentMediaTime()
         if mode == .MATCH, let m = m {
-            if !paused { stepMatch(m, dt) } else { _ = input.takeLook() }
+            if !paused { stepMatch(m, real) } else { _ = input.takeLook() }
             setupMatchCamera(m, dt)
         } else { setupMenuCamera() }
+        let t1 = CACurrentMediaTime()
 
-        updateFx(paused ? 0 : dt)
+        updateFx(paused ? 0 : real)
         renderScene(m)
         publishHud(m)
+        let t2 = CACurrentMediaTime()
+        if perfMeasure {
+            glFinish()
+            tSimMs = (t1 - t0) * 1000; tCpuMs = (t2 - t1) * 1000; tGpuMs = (CACurrentMediaTime() - t2) * 1000
+        }
     }
 
-    private func stepMatch(_ m: Match, _ dt: Float) {
+    private func stepMatch(_ m: Match, _ real: Float) {
+        let n = max(1, Int(ceilf(real / 0.034)))
+        simSteps = n
+        let sub = real / Float(n)
+        applyInput(m, real)
+        for _ in 0..<n {
+            m.step(sub)
+            handleEvents(m, quiet: false)
+            tickScheduled(sub)
+            checkEnd(m, sub)
+        }
+    }
+
+    private func applyInput(_ m: Match, _ dt: Float) {
         let look = input.takeLook()
         let p = m.player
         m.moveX = input.moveX
@@ -240,8 +269,9 @@ final class GameRenderer {
         m.look(look.0, look.1)
         lookVelX = lerp(lookVelX, look.0 / max(dt, 1e-3), min(1, dt * 12))
         lookVelY = lerp(lookVelY, look.1 / max(dt, 1e-3), min(1, dt * 12))
-        m.step(dt)
-        handleEvents(m, quiet: false)
+    }
+
+    private func tickScheduled(_ dt: Float) {
         var i = scheduled.count - 1
         while i >= 0 {
             let (t, s) = scheduled[i]
@@ -249,6 +279,9 @@ final class GameRenderer {
             if nt <= 0 { audio.play(s, 0.8); scheduled.remove(at: i) } else { scheduled[i] = (nt, s) }
             i -= 1
         }
+    }
+
+    private func checkEnd(_ m: Match, _ dt: Float) {
         if m.phase == .END {
             if endShownT < 0 { endShownT = 0 }
             endShownT += dt
@@ -489,6 +522,7 @@ final class GameRenderer {
         glClearStencil(0)
         glDepthMask(GLboolean(GL_TRUE))
         glClear(GLbitfield(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT))
+        if perfFlags.noScene { return }
 
         // sky
         litCommon(3)
@@ -522,7 +556,7 @@ final class GameRenderer {
         glPolygonOffset(-2, -2)
         glBlendFunc(E(GL_CONSTANT_ALPHA), E(GL_ONE_MINUS_CONSTANT_ALPHA))
         glBlendColor(0, 0, 0, 0.34)
-        shadowFx.draw()
+        if !perfFlags.noShadows { shadowFx.draw() }
         glBlendFunc(E(GL_ONE), E(GL_ONE_MINUS_SRC_ALPHA))
         glDisable(E(GL_STENCIL_TEST))
 
@@ -580,9 +614,9 @@ final class GameRenderer {
             addFx.billboard(fp, camRight, camUp, 0.5, 0, 0.6 * k, 0.4 * k, 0.15 * k, k * 0.6)
         }
         glBlendFunc(E(GL_ONE), E(GL_ONE_MINUS_SRC_ALPHA))
-        alphaFx.draw()
+        if !perfFlags.noFx { alphaFx.draw() }
         glBlendFunc(E(GL_ONE), E(GL_ONE))
-        addFx.draw()
+        if !perfFlags.noFx { addFx.draw() }
         glDepthMask(GLboolean(GL_TRUE))
         glDisable(E(GL_BLEND))
         glEnable(E(GL_CULL_FACE))

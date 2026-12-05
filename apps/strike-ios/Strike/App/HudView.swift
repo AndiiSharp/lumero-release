@@ -193,7 +193,11 @@ final class HudView: UIView {
     }
 
     // ---------------------------------------------------------------- draw
+    private(set) var lastDrawMs: Double = 0
+
     override func draw(_ rect: CGRect) {
+        let t0 = CACurrentMediaTime()
+        defer { lastDrawMs = (CACurrentMediaTime() - t0) * 1000 }
         guard let c = UIGraphicsGetCurrentContext() else { return }
         c.setLineCap(.round)
         let s = r.hud

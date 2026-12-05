@@ -61,6 +61,8 @@ enum Qa {
             m.put(p, -14, -11.5, PIf / 2)
             m.put(m.actors[1], -9, -9.0, PIf / 2)
             m.put(m.actors[9], 1.5, -9.5, -PIf / 2)
+        case "perf":
+            m.startNow()   // normal round, all bots live: frame diagnostics run on top (GameViewController)
         default: break
         }
     }

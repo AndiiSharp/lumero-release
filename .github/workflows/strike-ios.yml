@@ -2,7 +2,7 @@
 name: Strike iOS test
 on:
   push:
-    branches: [strike-ios, strike-1.0.1]
+    branches: [strike-ios, strike-1.0.1, strike-1.2]
 jobs:
   ios:
     runs-on: macos-15

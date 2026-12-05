@@ -43,6 +43,19 @@ else echo "unit-tests: FAIL" | tee -a "$OUT/test-result.txt"; grep -E "error:|fa
 grep -E "Test Case .* (passed|failed)|Executed [0-9]+ test" "$OUT/unit-tests.log" > "$OUT/unit-tests.txt" || true
 
 set +e
+echo "== Frame diagnostics (QA scene perf, 240 s)"
+xcrun simctl launch --console-pty --terminate-running-process "$DEV" "$BID" -qa perf > "$OUT/console-perf.txt" 2>&1 &
+PFPID=$!
+for t in 30 60 120 240; do
+  sleep $(( t - ${PREV:-0} )); PREV=$t
+  xcrun simctl io "$DEV" screenshot "$OUT/shots/perf-${t}s.png" > /dev/null 2>&1
+done
+unset PREV
+kill $PFPID 2>/dev/null; wait $PFPID 2>/dev/null
+xcrun simctl terminate "$DEV" "$BID" > /dev/null 2>&1
+grep -h "STRIKE" "$OUT/console-perf.txt" > "$OUT/perf.txt"
+cat "$OUT/perf.txt" | head -n 80
+
 shot() { # scene wait
   xcrun simctl terminate "$DEV" "$BID" > /dev/null 2>&1
   if [ "$1" = "none" ]; then xcrun simctl launch --console-pty --terminate-running-process "$DEV" "$BID" > "$OUT/console-$1.txt" 2>&1 &

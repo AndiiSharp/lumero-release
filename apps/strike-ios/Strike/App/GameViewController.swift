@@ -158,14 +158,78 @@ final class GameViewController: UIViewController, GLKViewDelegate, UiBridge {
             glReady = true
             NSLog("STRIKE gl ready in %.2f s", CACurrentMediaTime() - t0)
         }
-        glv.display()
-        frames += 1
-        if frames == 1 { NSLog("STRIKE first frame") }
+        // QA scene after 30 frames or 1 s, whichever comes first (a slow first frame must not hold the scene back)
+        if let qa = pendingQa, frames >= 30 || (frames >= 1 && CACurrentMediaTime() - startT > 1) || qa == "perf" {
+            pendingQa = nil; NSLog("STRIKE qa %@", qa); handleQa(qa)
+        }
         #if DEBUG
-        if frames % 120 == 0 { NSLog("STRIKE frames %d screen %@", frames, "\(screen)") }   // CI: shows whether the frame loop keeps ticking
+        perfBefore()
         #endif
-        if frames == 30, let qa = pendingQa { pendingQa = nil; NSLog("STRIKE qa %@", qa); handleQa(qa) }
+        let tDisp = CACurrentMediaTime()
+        glv.display()
+        let dispMs = (CACurrentMediaTime() - tDisp) * 1000
+        frames += 1
+        if frames == 1 { NSLog("STRIKE first frame (display %.0f ms)", dispMs) }
+        #if DEBUG
+        perfAfter(dispMs)
+        if frames % 120 == 0 { NSLog("STRIKE frames %ld screen %@", frames, "\(screen)") }   // CI: shows whether the frame loop keeps ticking
+        #endif
+        // the HUD is a full-screen CoreGraphics layer: redraw it only while a match is up (and once after it closes)
+        let hudLive = renderer.mode == .MATCH || settings.showFps
+        if hudLive || hudWasLive { hudView.setNeedsDisplay() }
+        hudWasLive = hudLive
     }
+
+    private let startT = CACurrentMediaTime()
+    private var hudWasLive = true
+
+    #if DEBUG
+    // MARK: frame diagnostics (QA scene "perf")
+    // Separates: fixed per-frame overhead (empty frame), fill rate (quarter pixels), shadows/FX cost, HUD cost.
+    private let perfPlan: [(String, Int)] = [("empty", 3), ("quarter", 4), ("noShadowFx", 3), ("full", 4), ("noMsaa", 3), ("noHud", 3)]
+    private var perfOn = false, perfIdx = 0, perfLeft = 0, perfLastTick: CFTimeInterval = 0
+
+    private func perfStart() {
+        perfOn = true; perfIdx = 0; perfLeft = perfPlan[0].1
+        renderer.perfMeasure = true
+        perfApply()
+    }
+
+    private func perfApply() {
+        let name = perfIdx < perfPlan.count ? perfPlan[perfIdx].0 : "full"
+        var f = GameRenderer.PerfFlags()
+        f.noScene = name == "empty"
+        f.noShadows = name == "noShadowFx"; f.noFx = name == "noShadowFx"
+        renderer.perfFlags = f
+        renderer.hudHidden = name == "noHud"
+        glv.contentScaleFactor = UIScreen.main.nativeScale * (name == "quarter" ? 0.5 : CGFloat(settings.renderScale))
+        glv.drawableMultisample = name == "noMsaa" || settings.quality < 2 ? .none : .multisample4X
+        NSLog("STRIKE pf phase %@", name)
+    }
+
+    private func perfBefore() {
+        if !perfOn { return }
+        if perfLeft <= 0 {
+            perfIdx += 1
+            if perfIdx < perfPlan.count { perfLeft = perfPlan[perfIdx].1 } else { perfLeft = Int.max }
+            perfApply()
+        }
+    }
+
+    private func perfAfter(_ dispMs: Double) {
+        if !perfOn { return }
+        let now = CACurrentMediaTime()
+        let wall = perfLastTick > 0 ? (now - perfLastTick) * 1000 : 0
+        perfLastTick = now
+        perfLeft -= 1
+        let name = perfIdx < perfPlan.count ? perfPlan[perfIdx].0 : "full"
+        if perfIdx < perfPlan.count || frames % 30 == 0 {
+            NSLog("STRIKE pf %@ f=%ld wall=%.0f disp=%.0f sim=%.1f cpu=%.1f gpu=%.0f hudPrev=%.1f steps=%ld px=%ldx%ld mtime=%.2f",
+                  name, frames, wall, dispMs, renderer.tSimMs, renderer.tCpuMs, renderer.tGpuMs, hudView.lastDrawMs,
+                  renderer.simSteps, glv.drawableWidth, glv.drawableHeight, renderer.match?.time ?? -1)
+        }
+    }
+    #endif
 
     private func handleQa(_ qa: String) {
         let toMenu = { if self.screen != .MAIN && self.screen != .LOADOUT && self.screen != .SETTINGS { self.renderer.toMenu() }; self.showMain() }
@@ -174,12 +238,18 @@ final class GameViewController: UIViewController, GLKViewDelegate, UiBridge {
         case "loadout": toMenu(); showLoadout()
         case "settings": toMenu(); showSettings(.MAIN)
         case "pause": startMatch("spawn"); DispatchQueue.main.asyncAfter(deadline: .now() + 0.9) { self.openPause() }
+        #if DEBUG
+        case "perf": startMatch("perf"); hudView.qaSync(); perfStart()
+        #endif
         default: startMatch(qa); hudView.qaSync()
         }
     }
 
     private func applyRenderScale() {
         glv.contentScaleFactor = UIScreen.main.nativeScale * CGFloat(settings.renderScale)
+        // 1.2: 4x MSAA on "Hoch" against the stair-stepped edges of the block geometry (main cause of the "blurry" look
+        // at native resolution: shimmering edges, not resolution). Tile GPUs resolve MSAA on chip.
+        glv.drawableMultisample = settings.quality >= 2 ? .multisample4X : .none
     }
 
     func glkView(_ view: GLKView, drawIn rect: CGRect) {
@@ -187,7 +257,6 @@ final class GameViewController: UIViewController, GLKViewDelegate, UiBridge {
         let w = view.drawableWidth, h = view.drawableHeight
         if w != lastW || h != lastH { lastW = w; lastH = h; renderer.surfaceChanged(w, h) }
         renderer.drawFrame()
-        hudView.setNeedsDisplay()
     }
     // MARK: flow
     private func click() { audio.play(.CLICK, 0.5) }
