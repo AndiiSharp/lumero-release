@@ -197,6 +197,7 @@ final class HudView: UIView {
         guard let c = UIGraphicsGetCurrentContext() else { return }
         c.setLineCap(.round)
         let s = r.hud
+        if s.inMatch && s.phase >= 1 && !settings.controlsHintSeen { settings.controlsHintSeen = true; settings.save() }
         if !s.inMatch || r.hudHidden { if settings.showFps { drawFps(s) }; return }
         let W = bounds.width, H = bounds.height
         let cx = W / 2, cy = H / 2
@@ -325,7 +326,8 @@ final class HudView: UIView {
         let magS = "\(s.mag)"
         let magW = textW(magS, 24)
         let x0 = alignR ? edge - resW - magW : edge
-        text(magS, x0, H - 16, 24, s.mag == 0 ? Pal.RED : Pal.BONE)
+        let lowAmmo = s.mag > 0 && s.magSize > 0 && s.mag * 4 <= s.magSize
+        text(magS, x0, H - 16, 24, s.mag == 0 ? Pal.RED : (lowAmmo ? Pal.ORANGE : Pal.BONE))
         text(resS, x0 + magW, H - 16, 13, UIColor(argb: 0xCCE8E4DA))
         text("\(s.weaponName) · \(s.weaponCls.uppercased())", edge, H - 46, 10, Pal.ORANGE, alignR ? .right : .left)
         if s.reloading > 0 {
@@ -335,6 +337,8 @@ final class HudView: UIView {
             text("NACHLADEN", rx, ry - 9, 10, Pal.BONE, .center)
         } else if s.mag == 0 && s.reserve > 0 {
             text("NACHLADEN!", W / 2, H - 22, 11, Pal.RED, .center)
+        } else if lowAmmo && s.reserve > 0 {
+            text("WENIG MUNITION", W / 2, H - 22, 10, Pal.ORANGE, .center)
         }
     }
 
@@ -393,6 +397,7 @@ final class HudView: UIView {
         if s.phase == 0 {
             text("RUNDE BEGINNT", W / 2, 62, 13, Pal.BONE, .center)
             text("\(Int(s.countdown) + 1)", W / 2, 90, 26, Pal.ORANGE, .center)
+            if !settings.controlsHintSeen { drawControlsHint(c, W, H) }
         }
         if s.streakT > 0 {
             let a = Int(255 * min(1, s.streakT / 0.4))
@@ -403,6 +408,23 @@ final class HudView: UIView {
             c.fill(CGRect(x: 0, y: H - 70, width: W, height: 70))
             text(String(format: "AUSGESCHALTET · Wiedereinstieg in %.1f s", max(0, s.respawnT)), W / 2, H - 30, 15, Pal.BONE, .center)
         }
+    }
+
+    /// One-time labels on the controls during the first countdown (non-blocking; disappears when the round goes live).
+    private func drawControlsHint(_ c: CGContext, _ W: CGFloat, _ H: CGFloat) {
+        let stickX = settings.leftHand ? W - 96 : 96
+        hintTag(c, "BEWEGEN", stickX, H - 104 - 56 - 14)
+        hintTag(c, "WISCHEN: UMSEHEN", settings.leftHand ? W * 0.30 : W * 0.70, H * 0.40)
+        let f = btn(.FIRE); hintTag(c, "FEUER", f.x, f.y - f.r - 12)
+        let a = btn(.ADS); hintTag(c, "ZIELEN", a.x, a.y - a.r - 12)
+    }
+
+    private func hintTag(_ c: CGContext, _ s: String, _ x: CGFloat, _ baseline: CGFloat) {
+        let size: CGFloat = 12
+        let w = textW(s, size) + 16
+        c.setFillColor(UIColor(argb: 0xCC101114).cgColor); rrect(c, x - w / 2, baseline - 15, x + w / 2, baseline + 5, 4)
+        c.setFillColor(Pal.ORANGE.cgColor); c.fill(CGRect(x: x - w / 2, y: baseline + 3, width: w, height: 2))
+        text(s, x, baseline, size, Pal.BONE, .center)
     }
 
     private func drawScoreboard(_ c: CGContext, _ s: HudSnap, _ W: CGFloat, _ H: CGFloat) {

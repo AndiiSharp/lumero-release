@@ -11,6 +11,7 @@ final class Settings {
     var weapon: WeaponId
     var difficulty: Difficulty
     var showFps: Bool
+    var controlsHintSeen: Bool   // new in 1.0.1 (key "hintControls"); all 1.0 keys are read unchanged
 
     init() {
         let d = UserDefaults.standard
@@ -25,6 +26,7 @@ final class Settings {
         weapon = WeaponId(rawValue: min(max(i("weapon", 0), 0), 2)) ?? .AR
         difficulty = Difficulty(rawValue: min(max(i("difficulty", 1), 0), 2)) ?? .MEDIUM
         showFps = b("showFps", false)
+        controlsHintSeen = b("hintControls", false)
     }
 
     func save() {
@@ -32,7 +34,7 @@ final class Settings {
         d.set(autoFire, forKey: "autoFire"); d.set(aimAssist, forKey: "aimAssist")
         d.set(volume, forKey: "volume"); d.set(haptics, forKey: "haptics"); d.set(leftHand, forKey: "leftHand")
         d.set(quality, forKey: "quality"); d.set(weapon.rawValue, forKey: "weapon"); d.set(difficulty.rawValue, forKey: "difficulty")
-        d.set(showFps, forKey: "showFps")
+        d.set(showFps, forKey: "showFps"); d.set(controlsHintSeen, forKey: "hintControls")
     }
 
     var renderScale: Float { quality == 0 ? 0.62 : (quality == 1 ? 0.8 : 1) }
@@ -52,7 +54,7 @@ final class HudSnap {
     var health: Float = 100
     var alive = true
     var respawnT: Float = 0
-    var mag = 0, reserve = 0
+    var mag = 0, reserve = 0, magSize = 0
     var weaponName = "", weaponCls = ""
     var reloading: Float = 0
     var ads: Float = 0

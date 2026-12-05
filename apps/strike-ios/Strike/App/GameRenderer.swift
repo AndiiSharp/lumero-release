@@ -405,8 +405,9 @@ final class GameRenderer {
             eye = eye + V3(0, sinf(m.bobPhase * 2) * 0.035 * bob, 0) + flatRight(yaw) * (sinf(m.bobPhase) * 0.02 * bob)
         }
         if shake > 0 {
-            yaw += (rnd.nextFloat() - 0.5) * shake * 0.006
-            pitch += (rnd.nextFloat() - 0.5) * shake * 0.006
+            let k: Float = UIAccessibility.isReduceMotionEnabled ? 0.0015 : 0.006   // "Bewegung reduzieren": much calmer camera
+            yaw += (rnd.nextFloat() - 0.5) * shake * k
+            pitch += (rnd.nextFloat() - 0.5) * shake * k
         }
         setCamera(eye, yaw, pitch)
     }
@@ -825,7 +826,7 @@ final class GameRenderer {
         s.timeLeft = max(0, m.cfg.timeLimit - m.time)
         s.scoreN = m.score[0]; s.scoreS = m.score[1]; s.scoreLimit = m.cfg.scoreLimit
         s.health = p.health; s.alive = p.alive; s.respawnT = p.respawnT
-        s.mag = w.mag; s.reserve = w.reserve
+        s.mag = w.mag; s.reserve = w.reserve; s.magSize = w.spec.mag
         s.weaponName = w.spec.name; s.weaponCls = w.spec.cls
         s.reloading = w.reloading ? 1 - w.reloadT / w.spec.reload : 0
         s.ads = m.adsT

@@ -7,7 +7,7 @@ options:
 settings:
   base:
     DEVELOPMENT_TEAM: LQKSXQ4KHR
-    MARKETING_VERSION: "1.0"
+    MARKETING_VERSION: "1.0.1"
     CURRENT_PROJECT_VERSION: "1"
     SWIFT_VERSION: "5.0"
     GCC_PREPROCESSOR_DEFINITIONS: ["$(inherited)", "GLES_SILENCE_DEPRECATION=1"]
@@ -52,6 +52,18 @@ targets:
           SWIFT_ACTIVE_COMPILATION_CONDITIONS: DEBUG
         Release:
           SWIFT_OPTIMIZATION_LEVEL: -O
+  StrikeTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: StrikeTests
+    dependencies:
+      - target: Strike
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: de.lumvero.strike.tests
+        GENERATE_INFOPLIST_FILE: YES
+        TARGETED_DEVICE_FAMILY: "1"
 schemes:
   Strike:
     build:
@@ -59,5 +71,9 @@ schemes:
         Strike: all
     run:
       config: Debug
+    test:
+      config: Debug
+      targets:
+        - StrikeTests
     archive:
       config: Release

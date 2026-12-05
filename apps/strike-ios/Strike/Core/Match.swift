@@ -352,7 +352,16 @@ final class Match {
         a.weapon.swapT = a.weapon.spec.swapTime
         a.wantCrouch = false
         if let b = a.brain { b.state = .PATROL; b.path = nil; b.target = -1; b.visible = false; b.lastKnown = nil; b.cover = nil }
-        if a.isPlayer { recoilP = 0; recoilY = 0; adsT = 0 }
+        if a.isPlayer {
+            recoilP = 0; recoilY = 0; adsT = 0
+            // Respawn with the chosen primary and fresh ammo for both weapons. Before 1.0.1 the player came back
+            // with whatever was in hand, and the other weapon kept its old (possibly empty) ammo for the rest of the match.
+            playerAmmo.removeAll()
+            a.weapon.spec = Weapons.of(cfg.weapon)
+            a.weapon.refill()
+            a.weapon.swapT = a.weapon.spec.swapTime
+            a.weapon.shotsInBurst = 0
+        }
     }
 
     private func stepPlayer(_ dt: Float, _ live: Bool) {

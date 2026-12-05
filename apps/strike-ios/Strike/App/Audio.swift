@@ -35,6 +35,9 @@ final class Audio {
         }
     }
 
+    /// After an interruption (call, Siri, alarm) the session can stay inactive; re-activate it when the app is active again.
+    func reactivate() { try? AVAudioSession.sharedInstance().setActive(true) }
+
     func play(_ s: S, _ vol: Float = 1, _ pan: Float = 0, _ rate: Float = 1) {
         if players.count <= s.rawValue { return }
         let v = clamp(vol * settings.volume, 0, 1)

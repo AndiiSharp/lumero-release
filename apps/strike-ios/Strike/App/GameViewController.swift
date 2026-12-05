@@ -12,6 +12,15 @@ final class GradientView: UIView {
     var g: CAGradientLayer { layer as! CAGradientLayer }
 }
 
+/// Holds the menu screens above the HUD. Where it has no content of its own it lets touches through,
+/// so the in-match controls underneath stay usable (a plain UIView would swallow every touch).
+final class PassthroughView: UIView {
+    override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
+        let v = super.hitTest(point, with: event)
+        return v === self ? nil : v
+    }
+}
+
 final class TapView: UIView {
     var onTap: (() -> Void)?
     override init(frame: CGRect) {
@@ -77,7 +86,7 @@ final class GameViewController: UIViewController, GLKViewDelegate, UiBridge {
     private var glv: GLKView { view as! GLKView }
     private var ctx: EAGLContext!
     private var hudView: HudView!
-    private let overlay = UIView()
+    private let overlay = PassthroughView()
     private var lastW = 0, lastH = 0
     private var glReady = false
     private var link: CADisplayLink?
@@ -118,6 +127,7 @@ final class GameViewController: UIViewController, GLKViewDelegate, UiBridge {
         nc.addObserver(self, selector: #selector(willResign), name: UIApplication.willResignActiveNotification, object: nil)
         nc.addObserver(self, selector: #selector(didEnterBackground), name: UIApplication.didEnterBackgroundNotification, object: nil)
         nc.addObserver(self, selector: #selector(willEnterForeground), name: UIApplication.willEnterForegroundNotification, object: nil)
+        nc.addObserver(self, selector: #selector(didBecomeActive), name: UIApplication.didBecomeActiveNotification, object: nil)
 
         // own frame loop: GL work starts on the first tick, after the first screen is already up
         let l = CADisplayLink(target: self, selector: #selector(tick))
@@ -131,7 +141,11 @@ final class GameViewController: UIViewController, GLKViewDelegate, UiBridge {
         setNeedsUpdateOfScreenEdgesDeferringSystemGestures()
     }
 
-    @objc private func willResign() { if screen == .MATCH { openPause() } }
+    @objc private func willResign() {
+        settings.save()   // slider/toggle changes are live; persist them even if the app is closed from the settings screen
+        if screen == .MATCH { openPause() }
+    }
+    @objc private func didBecomeActive() { audio.reactivate() }
     @objc private func didEnterBackground() { inBackground = true; glFinish() }
     @objc private func willEnterForeground() { inBackground = false }
 
@@ -178,7 +192,6 @@ final class GameViewController: UIViewController, GLKViewDelegate, UiBridge {
     private func clearOverlay() { overlay.subviews.forEach { $0.removeFromSuperview() } }
 
     private func startMatch(_ qa: String? = nil) {
-        click()
         clearOverlay()
         hudView.resetControls()
         hudView.layoutButtons()
@@ -204,11 +217,11 @@ final class GameViewController: UIViewController, GLKViewDelegate, UiBridge {
     }
 
     private func resume() {
-        click(); clearOverlay(); screen = .MATCH; renderer.paused = false
+        clearOverlay(); screen = .MATCH; renderer.paused = false
     }
 
     private func backToMenu() {
-        click(); renderer.toMenu(); hudView.resetControls(); showMain()
+        renderer.toMenu(); hudView.resetControls(); showMain()
     }
 
     func matchEnded() { DispatchQueue.main.async { self.showEnd() } }
@@ -273,7 +286,8 @@ final class GameViewController: UIViewController, GLKViewDelegate, UiBridge {
         root.addSubview(card)
         NSLayoutConstraint.activate([card.trailingAnchor.constraint(equalTo: root.safeAreaLayoutGuide.trailingAnchor, constant: -24),
                                      card.bottomAnchor.constraint(equalTo: root.bottomAnchor, constant: -20)])
-        let ver = label("v1.0 · 100 % offline · keine Werbung", 10, UIColor(argb: 0x88E8E4DA), bold: false)
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
+        let ver = label("v\(version) · 100 % offline · keine Werbung", 10, UIColor(argb: 0x88E8E4DA), bold: false)
         ver.translatesAutoresizingMaskIntoConstraints = false
         root.addSubview(ver)
         NSLayoutConstraint.activate([ver.leadingAnchor.constraint(equalTo: root.safeAreaLayoutGuide.leadingAnchor, constant: 32),
@@ -285,7 +299,6 @@ final class GameViewController: UIViewController, GLKViewDelegate, UiBridge {
     }
 
     private func showLoadout() {
-        click()
         screen = .LOADOUT
         clearOverlay()
         let dim = scrim(UIColor(argb: 0xD9101114))
@@ -300,6 +313,8 @@ final class GameViewController: UIViewController, GLKViewDelegate, UiBridge {
             for (k, c) in cards.enumerated() {
                 let sel = k == settings.weapon.rawValue
                 c.rounded(UIColor(argb: sel ? 0xE61A1B20 : 0xB3101114), 8, sel ? Pal.ORANGE : UIColor(argb: 0x33E8E4DA))
+                c.layer.borderWidth = sel ? 2.5 : 1.2   // selection is shown by border weight too, not by colour alone
+                c.accessibilityTraits = sel ? [.button, .selected] : .button
             }
         }
         for id in WeaponId.allCases {
@@ -313,6 +328,8 @@ final class GameViewController: UIViewController, GLKViewDelegate, UiBridge {
             inner.isUserInteractionEnabled = false
             c.pin(inner, UIEdgeInsets(top: 12, left: 14, bottom: 14, right: 14))
             c.size(cw, nil)
+            c.isAccessibilityElement = true
+            c.accessibilityLabel = "\(spec.name), \(spec.cls), \(spec.mag) Schuss, \(spec.auto ? "Automatik" : "Einzelfeuer")"
             c.onTap = { [weak self] in
                 guard let s = self else { return }
                 s.click(); s.settings.weapon = id; s.settings.save(); s.renderer.menuWeapon = id; paint()
@@ -327,7 +344,6 @@ final class GameViewController: UIViewController, GLKViewDelegate, UiBridge {
     }
 
     private func showSettings(_ from: Screen) {
-        click()
         screen = .SETTINGS
         clearOverlay()
         let dim = scrim(UIColor(argb: 0xE6101114))
@@ -416,7 +432,7 @@ final class GameViewController: UIViewController, GLKViewDelegate, UiBridge {
         let b = UIButton(type: .custom)
         b.setAttributedTitle(NSAttributedString(string: t, attributes: [.font: condFont(17), .foregroundColor: Pal.BLACK, .kern: 1.7]), for: .normal)
         b.rounded(Pal.ORANGE, 4)
-        b.addAction(UIAction { _ in on() }, for: .touchUpInside)
+        b.addAction(UIAction { [weak self] _ in self?.click(); on() }, for: .touchUpInside)
         return b
     }
 
@@ -439,6 +455,7 @@ final class GameViewController: UIViewController, GLKViewDelegate, UiBridge {
             for (k, b) in btns.enumerated() {
                 let on = k == s
                 b.backgroundColor = on ? Pal.BONE : .clear
+                b.accessibilityTraits = on ? [.button, .selected] : .button
                 b.setAttributedTitle(NSAttributedString(string: items[k], attributes: [.font: condFont(12.5), .foregroundColor: on ? Pal.BLACK : Pal.BONE, .kern: 1.25]), for: .normal)
             }
         }
