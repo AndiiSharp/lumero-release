@@ -83,6 +83,7 @@ final class Brain {
     var thinkT: Float = 0
     var stuckClock: Float = 0, stuckX: Float = 0, stuckZ: Float = 0
     var stuckCount = 0
+    var unseenT: Float = 99   // 1.2: seconds since the target was last actually SEEN (sound cues do not count)
     var strafe: Float = 1, strafeT: Float = 0
     var crouchWant = false
     var lookYaw: Float = 0
@@ -129,6 +130,8 @@ final class Match {
     static let NAMES = [["DU", "Falk", "Ilka", "Joris", "Mika", "Smilla"], ["Brann", "Tessa", "Kuno", "Reva", "Odo", "Lasse"]]
     static let RADIUS: Float = 0.36
     static let HEIGHT: Float = 1.8
+    static let ENGAGE_MEMORY: Float = 0.6   // s a lost target keeps a bot engaged
+    static let REACQUIRE: Float = 1.0       // s within which a re-sighted target needs no new reaction time
 
     let cfg: MatchConfig
     let map: GameMap
@@ -528,6 +531,7 @@ final class Match {
         if w.reserve < w.spec.mag { w.reserve += w.spec.mag }
         if !live { a.speed = 0; return }
         br.lastSeenAgo += dt
+        br.unseenT += dt
         br.thinkT -= dt
         if br.thinkT <= 0 { br.thinkT = 0.1; perceive(a, br) }
 
@@ -539,6 +543,7 @@ final class Match {
             if br.state != .RELOAD_COVER && br.state != .COVER { br.state = .ENGAGE }
             br.lastKnown = tgt.feet
             br.lastSeenAgo = 0
+            br.unseenT = 0
             let aim = tgt.chest + V3(0, d == .HARD && br.rnd.nextFloat() < 0.02 ? 0.3 : 0, 0)
             let ty = yawTo(aim.x - a.x, aim.z - a.z)
             let dh = sqrtf((aim.x - a.x) * (aim.x - a.x) + (aim.z - a.z) * (aim.z - a.z))
@@ -551,7 +556,10 @@ final class Match {
             br.reaction -= dt
             let aligned = abs(wrapAngle(ty - a.yaw)) < 6 * DEG
             if br.burstPause > 0 { br.burstPause -= dt }
-            if br.reaction <= 0 && aligned && br.burstPause <= 0 && w.canFire() && a.spawnProtect <= 0 && mode != .DRILL {
+            // 1.2: never fire through a team-mate standing in the line (bullets pass allies, but it looks broken); sidestep instead
+            let blocked = aligned && allyInLine(a, (tgt.chest - a.eye).len())
+            if blocked && br.strafeT > 0.15 { br.strafeT = 0.15 }
+            if br.reaction <= 0 && aligned && !blocked && br.burstPause <= 0 && w.canFire() && a.spawnProtect <= 0 && mode != .DRILL {
                 if br.burstLeft <= 0 { br.burstLeft = 3 + br.rnd.nextInt(d == .HARD ? 5 : 3) }
                 fire(a, a.yaw, a.pitch, w.spec.spreadHip * 0.35 * d.spreadMul + (a.speed > 1 ? w.spec.spreadMove * 0.4 : 0))
                 br.burstLeft -= 1
@@ -579,7 +587,11 @@ final class Match {
             }
         } else {
             a.wantCrouch = false
-            if br.state == .ENGAGE {
+            // 1.2: short memory - a target that drops out of sight for a few frames keeps the bot engaged and aiming
+            // at where it was; before, every flicker flipped ENGAGE <-> SEARCH and re-rolled the reaction
+            if br.state == .ENGAGE, let lk0 = br.lastKnown, br.lastSeenAgo < Match.ENGAGE_MEMORY {
+                a.yaw = approachAngle(a.yaw, yawTo(lk0.x - a.x, lk0.z - a.z), d.turnRate * 0.6 * dt)
+            } else if br.state == .ENGAGE {
                 br.state = br.lastKnown != nil ? (br.rnd.nextFloat() < d.flankChance ? .FLANK : .SEARCH) : .PATROL
                 br.path = nil
             }
@@ -670,7 +682,11 @@ final class Match {
                 let n = map.move(a.x, a.y, a.z, dx / l * st, dz / l * st, Match.RADIUS, Match.HEIGHT)
                 a.x = n.0; a.z = n.1
                 if !br.visible {
-                    a.yaw = approachAngle(a.yaw, yawTo(dx, dz), d.turnRate * 0.8 * dt)
+                    // 1.2: when closing in on a last known position, check it instead of looking down the path
+                    var face = yawTo(dx, dz)
+                    if br.state == .SEARCH || br.state == .FLANK, let lk = br.lastKnown, (lk - a.feet).lenXZ() < 14,
+                       map.lineOfSight(a.eye, lk + V3(0, 1.2, 0)) { face = yawTo(lk.x - a.x, lk.z - a.z) }
+                    a.yaw = approachAngle(a.yaw, face, d.turnRate * 0.8 * dt)
                     a.pitch = approach(a.pitch, 0, dt)
                 }
             }
@@ -686,6 +702,20 @@ final class Match {
             } else { br.stuckCount = 0 }
             br.stuckClock = 0; br.stuckX = a.x; br.stuckZ = a.z
         }
+    }
+
+    /// True if a living team-mate is within 0.6 m of the shot line in front of the target (margin for spread).
+    private func allyInLine(_ a: Actor, _ dist: Float) -> Bool {
+        let o = a.eye
+        let d = forward(a.yaw, a.pitch)
+        for b in actors where b !== a && b.alive && b.team == a.team {
+            let rel = b.chest - o
+            let s = rel.dot(d)
+            if s <= 0.2 || s >= dist { continue }
+            let perp = rel - d * s
+            if perp.x * perp.x + perp.z * perp.z < 0.36 && abs(perp.y) < 1.0 { return true }
+        }
+        return false
     }
 
     private func follow(_ a: Actor, _ br: Brain) -> V3? {
@@ -717,7 +747,7 @@ final class Match {
             if dist < bestD { bestD = dist; best = e.id }
         }
         if best >= 0 {
-            if best != br.target || !br.visible {
+            if best != br.target || (!br.visible && br.unseenT > Match.REACQUIRE) {   // 1.2: no fresh reaction roll after a short flicker
                 br.reaction = d.reaction * (0.8 + br.rnd.nextFloat() * 0.45) + (actors[best].isPlayer ? 0.05 : 0)
                 br.errYaw = (br.rnd.nextFloat() - 0.5) * 2 * d.aimErr * 2.5
                 br.errPitch = (br.rnd.nextFloat() - 0.5) * 2 * d.aimErr
