@@ -161,6 +161,9 @@ final class GameViewController: UIViewController, GLKViewDelegate, UiBridge {
         glv.display()
         frames += 1
         if frames == 1 { NSLog("STRIKE first frame") }
+        #if DEBUG
+        if frames % 120 == 0 { NSLog("STRIKE frames %d screen %@", frames, "\(screen)") }   // CI: shows whether the frame loop keeps ticking
+        #endif
         if frames == 30, let qa = pendingQa { pendingQa = nil; NSLog("STRIKE qa %@", qa); handleQa(qa) }
     }
 

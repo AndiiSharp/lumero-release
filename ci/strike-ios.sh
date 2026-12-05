@@ -36,6 +36,12 @@ xcrun simctl boot "$DEV" || true; xcrun simctl bootstatus "$DEV" -b > /dev/null
 xcrun simctl status_bar "$DEV" override --time 9:41 --batteryState charged --batteryLevel 100 || true
 xcrun simctl install "$DEV" "$APP"
 
+echo "== Unit tests (StrikeTests)"
+if xcodebuild -project Strike.xcodeproj -scheme Strike -configuration Debug -destination "id=$DEV" -derivedDataPath build/test \
+     test > "$OUT/unit-tests.log" 2>&1; then echo "unit-tests: PASS" | tee -a "$OUT/test-result.txt"
+else echo "unit-tests: FAIL" | tee -a "$OUT/test-result.txt"; grep -E "error:|failed|Test Case .* (passed|failed)" "$OUT/unit-tests.log" | head -n 60 || true; tail -n 30 "$OUT/unit-tests.log"; fi
+grep -E "Test Case .* (passed|failed)|Executed [0-9]+ test" "$OUT/unit-tests.log" > "$OUT/unit-tests.txt" || true
+
 set +e
 shot() { # scene wait
   xcrun simctl terminate "$DEV" "$BID" > /dev/null 2>&1
@@ -85,4 +91,5 @@ PY
 ls -la "$OUT/shots" "$OUT/store-shots"
 set -e
 if grep -q "CRASH" "$OUT/test-result.txt"; then echo "SCENE TEST FAILED"; exit 1; fi
+if grep -q "unit-tests: FAIL" "$OUT/test-result.txt"; then echo "UNIT TESTS FAILED"; exit 1; fi
 echo "ALL PASSED" | tee -a "$OUT/test-result.txt"
