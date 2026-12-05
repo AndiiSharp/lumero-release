@@ -453,7 +453,21 @@ final class GameRenderer {
         var yaw = m.viewYaw()
         var pitch = m.viewPitch()
         var eye = p.eye
-        if !p.alive {
+        if !p.alive { deadT += dt } else { deadT = 0; specId = -1 }
+        if let mate = spectateTarget(m) {
+            // 1.2 AUSSCHALTUNG: out for the round -> follow a living team-mate over the shoulder (wall-clipped)
+            let back = flatForward(mate.yaw) * -1
+            let o = mate.eye + V3(0, 0.5, 0)
+            let dir = (back + flatRight(mate.yaw) * 0.3 + V3(0, 0.3, 0)).norm()
+            let hit = m.map.raycast(o, dir, 3.0)
+            let want = o + dir * (hit < 0 ? 2.8 : max(0.3, hit - 0.25))
+            let k: Float = specSnap ? 1 : min(1, dt * 8)
+            specSnap = false
+            specEye = specEye + (want - specEye) * k
+            specYaw = specYaw + wrapAngle(mate.yaw - specYaw) * k
+            eye = specEye; yaw = specYaw; pitch = mate.pitch * 0.6 - 0.1
+            vFov = hFovToV(settings.fov)
+        } else if !p.alive {
             eye = V3(p.x, p.y + lerp(1.6, 0.45, smooth(p.deathT)), p.z)
             pitch -= 0.25 * p.deathT
         } else {
@@ -466,6 +480,21 @@ final class GameRenderer {
             pitch += (rnd.nextFloat() - 0.5) * shake * k
         }
         setCamera(eye, yaw, pitch)
+    }
+
+    private var deadT: Float = 0
+    private var specId = -1
+    private var specSnap = true
+    private var specEye = V3(0, 0, 0)
+    private var specYaw: Float = 0
+
+    /// Living team-mate to watch (ROUNDS only, 1.6 s after going down); keeps the same one while it lives.
+    private func spectateTarget(_ m: Match) -> Actor? {
+        if m.mode != .ROUNDS || m.player.alive || deadT < 1.6 || m.phase != .LIVE { return nil }
+        if specId >= 0, m.actors[specId].alive { return m.actors[specId] }
+        guard let next = m.actors.first(where: { $0.team == 0 && !$0.isPlayer && $0.alive }) else { return nil }
+        specId = next.id; specSnap = true
+        return next
     }
 
     private func setupMenuCamera() {
@@ -886,7 +915,7 @@ final class GameRenderer {
         case .ROUNDS: s.goal = "RUNDE \(m.round) · ZIEL \(m.cfg.scoreLimit)"
         case .DRILL: s.goal = "TRAINING · TREFFER ZÄHLEN"
         }
-        s.deadText = m.mode == .ROUNDS ? "AUSGESCHIEDEN · noch \(m.alive(0)) im Team · \(m.alive(1)) Gegner"
+        s.deadText = m.mode == .ROUNDS ? "AUSGESCHIEDEN · noch \(m.alive(0)) im Team · \(m.alive(1)) Gegner" + (specId >= 0 && m.actors[specId].alive ? " · Sicht: \(m.actors[specId].name)" : "")
             : String(format: "AUSGESCHALTET · Wiedereinstieg in %.1f s", max(0, p.respawnT))
         s.scope = scoped(m)
         s.scoreN = m.score[0]; s.scoreS = m.score[1]; s.scoreLimit = m.cfg.scoreLimit
