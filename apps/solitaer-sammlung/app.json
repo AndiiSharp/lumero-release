@@ -2,7 +2,7 @@
     "expo":  {
                  "name":  "Lumero Patience",
                  "slug":  "solitaer-sammlung",
-                 "version":  "1.1.0",
+                 "version":  "1.1.1",
                  "orientation":  "portrait",
                  "userInterfaceStyle":  "automatic",
                  "icon":  "./assets/icon.png",

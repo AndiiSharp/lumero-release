@@ -20,3 +20,21 @@ appId: de.lumero.paare
 - tapOn: "Bestwerte, tab.*"
 - tapOn: "Spiel, tab.*"
 - assertVisible: ".*Paaren gefunden"
+# 1.1.1: Spielstand nach Neustart, dann Zweierspiel
+- launchApp
+- assertVisible: ".*Paaren gefunden"
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Zu zweit"
+    timeout: 60000
+- tapOn: "Zu zweit"
+- assertVisible: "Abwechselnd an einem Gerät.*"
+- tapOn: "Leicht, 6 Paare"
+- assertVisible: "Spieler 1: 0 Paare, ist dran"
+- tapOn: "Karte 1: verdeckt"
+- tapOn: "Karte 2: .*"
+- takeScreenshot: 04-zuzweit
+- launchApp
+- assertVisible: "Spieler 1: .*"
+- assertVisible: "Spieler 2: .*"

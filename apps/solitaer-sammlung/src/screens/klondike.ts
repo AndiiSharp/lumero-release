@@ -120,6 +120,34 @@ export function bestTarget(g: Klondike, src: Src): Dst | null {
   return null;
 }
 
+export type Hint = { kind: 'move'; src: Src; dst: Dst } | { kind: 'draw' } | null;
+
+/**
+ * Sinnvoller nächster Zug für „Tipp“. Reihenfolge: auf Ablagestapel, Karte aufdecken, Ablage ins Spiel,
+ * König in leere Spalte (nur wenn darunter etwas aufgedeckt wird), sonst ziehen. null = kein Zug mehr möglich.
+ */
+export function findHint(g: Klondike): Hint {
+  if (g.won) return null;
+  const tabSrc: Src[] = [];
+  g.tab.forEach((p, i) => p.forEach((c, at) => { if (c.up) tabSrc.push({ kind: 'tab', i, at }); }));
+  // 1. Ablagestapel (oberste Spaltenkarte oder Ablage)
+  for (const src of [...tabSrc.filter((s) => s.kind === 'tab' && s.at === g.tab[s.i].length - 1), ...(g.waste.length ? [{ kind: 'waste' } as Src] : [])]) {
+    const c = picked(g, src)[0];
+    const fi = g.found.findIndex((f) => canFound(c, f));
+    if (fi >= 0) return { kind: 'move', src, dst: { kind: 'found', i: fi } };
+  }
+  // 2. Folge verschieben, die eine verdeckte Karte freilegt
+  for (const src of tabSrc) {
+    if (src.kind !== 'tab' || src.at === 0 || g.tab[src.i][src.at - 1].up) continue;
+    for (let i = 0; i < 7; i++) if (canMove(g, src, { kind: 'tab', i })) return { kind: 'move', src, dst: { kind: 'tab', i } };
+  }
+  // 3. Ablage ins Spiel
+  if (g.waste.length) for (let i = 0; i < 7; i++) if (canMove(g, { kind: 'waste' }, { kind: 'tab', i })) return { kind: 'move', src: { kind: 'waste' }, dst: { kind: 'tab', i } };
+  // 4. ziehen bzw. Ablage zurücklegen, solange es noch Karten gibt
+  if (g.stock.length || g.waste.length) return { kind: 'draw' };
+  return null;
+}
+
 export function canAutoComplete(g: Klondike): boolean {
   return !g.won && g.stock.length === 0 && g.waste.length === 0 && g.tab.every((p) => p.every((c) => c.up));
 }

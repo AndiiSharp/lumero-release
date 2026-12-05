@@ -18,3 +18,12 @@ appId: de.lumero.patience
 - takeScreenshot: 03-optionen
 - tapOn: "1 Karte ziehen"
 - assertVisible: "Neues Spiel"
+# 1.1.1: Tipp, Spielstand nach Neustart
+- tapOn: "Tipp anzeigen"
+- assertVisible: "(Tipp: |Keine Züge).*"
+- takeScreenshot: 04-tipp
+- launchApp
+- extendedWaitUntil:
+    visible: "Stapel.*"
+    timeout: 60000
+- assertVisible: "[1-9][0-9]* Züge, Zeit.*"
