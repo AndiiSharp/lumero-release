@@ -1,1 +1,1 @@
-{"build":true,"steps":[["update"],["attach","run"],["submit"],["status"]]}
+{"build":false,"steps":[["status"]]}
