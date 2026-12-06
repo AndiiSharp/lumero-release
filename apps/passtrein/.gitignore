@@ -1,0 +1,9 @@
+﻿node_modules/
+.expo/
+.test-out/
+android/
+ios/
+dist/
+*.keystore
+*.jks
+keystore.properties

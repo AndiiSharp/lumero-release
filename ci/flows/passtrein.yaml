@@ -1,0 +1,202 @@
+appId: de.lumvero.passtrein
+# Lumvero Passt rein: Kernpfad (4 cm zu tief mit Rechenweg), Vergleich, Maßkarte, mehrere Plätze, Neustart.
+# Nur Beispieldaten. Screens "store-*" werden Store-Screenshots.
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: ".*(Passt das Möbelstück dahin|Will that piece fit there).*"
+    timeout: 90000
+- tapOn:
+    id: open-settings
+- tapOn: "Deutsch"
+- tapOn: "(Zurück|Back)"
+- extendedWaitUntil:
+    visible: ".*Passt das Möbelstück dahin.*"
+    timeout: 10000
+# Platz 1 aus Vorlage
+- tapOn:
+    id: new-space
+- tapOn: "Waschmaschinen-Nische"
+- tapOn:
+    id: space-w
+- inputText: "60"
+- tapOn:
+    id: space-h
+- inputText: "85"
+- tapOn:
+    id: space-d
+- inputText: "60"
+- hideKeyboard
+- tapOn:
+    id: save-space
+- extendedWaitUntil:
+    visible:
+      id: add-cand
+    timeout: 10000
+# Möbel A: 4 cm zu tief (61 + 3 cm Abstand hinten > 60)
+- tapOn:
+    id: add-cand
+- tapOn:
+    id: cand-name
+- inputText: "Waschmaschine A"
+- tapOn:
+    id: cand-w
+- inputText: "59,5"
+- tapOn:
+    id: cand-h
+- inputText: "84,5"
+- tapOn:
+    id: cand-d
+- inputText: "61"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: toggle-clearance
+- tapOn:
+    id: toggle-clearance
+- scrollUntilVisible:
+    element:
+      id: cl-back
+- tapOn:
+    id: cl-back
+- inputText: "3"
+- hideKeyboard
+- scrollUntilVisible:
+    element: ".*4 cm zu tief.*"
+    direction: UP
+- tapOn:
+    id: save-cand
+- extendedWaitUntil:
+    visible: ".*4 cm zu tief.*"
+    timeout: 10000
+- assertVisible: ".*Tiefe.*"
+- takeScreenshot: store-1-ergebnis
+- tapOn: "(Zurück|Back)"
+# Möbel B passt knapp
+- tapOn:
+    id: add-cand
+- tapOn:
+    id: cand-name
+- inputText: "Waschmaschine B"
+- tapOn:
+    id: cand-w
+- inputText: "59,5"
+- tapOn:
+    id: cand-h
+- inputText: "84,5"
+- tapOn:
+    id: cand-d
+- inputText: "55"
+- hideKeyboard
+- tapOn:
+    id: save-cand
+- extendedWaitUntil:
+    visible:
+      id: cand-view
+    timeout: 10000
+- tapOn: "(Zurück|Back)"
+# Möbel C: genau gleich breit -> kein Spielraum
+- tapOn:
+    id: add-cand
+- tapOn:
+    id: cand-name
+- inputText: "Trockner C"
+- tapOn:
+    id: cand-w
+- inputText: "60"
+- tapOn:
+    id: cand-h
+- inputText: "80"
+- tapOn:
+    id: cand-d
+- inputText: "55"
+- hideKeyboard
+- tapOn:
+    id: save-cand
+- extendedWaitUntil:
+    visible: ".*Kein Spielraum.*"
+    timeout: 10000
+- tapOn: "(Zurück|Back)"
+- scrollUntilVisible:
+    element: ".*Waschmaschine B.*"
+- takeScreenshot: store-3-vergleich
+# Maßkarte-Vorschau
+- scrollUntilVisible:
+    element:
+      id: share-space
+    direction: UP
+- tapOn:
+    id: share-space
+- extendedWaitUntil:
+    visible: ".*Als PDF teilen.*"
+    timeout: 10000
+- takeScreenshot: store-4-masskarte
+- tapOn: "(Zurück|Back)"
+- tapOn: "(Zurück|Back)"
+# Weitere Plätze
+- tapOn:
+    id: new-space
+- tapOn:
+    id: space-name
+- inputText: "Sofaecke"
+- tapOn:
+    id: space-w
+- inputText: "240"
+- tapOn:
+    id: space-h
+- inputText: "90"
+- tapOn:
+    id: space-d
+- inputText: "100"
+- hideKeyboard
+- tapOn:
+    id: save-space
+- tapOn:
+    id: add-cand
+- tapOn:
+    id: cand-name
+- inputText: "Sofa Lina"
+- tapOn:
+    id: cand-w
+- inputText: "220"
+- tapOn:
+    id: cand-h
+- inputText: "85"
+- tapOn:
+    id: cand-d
+- inputText: "95"
+- hideKeyboard
+- tapOn:
+    id: save-cand
+- extendedWaitUntil:
+    visible: ".*Passt laut Maßen.*"
+    timeout: 10000
+- tapOn: "(Zurück|Back)"
+- tapOn: "(Zurück|Back)"
+- tapOn:
+    id: new-space
+- tapOn:
+    id: space-name
+- inputText: "Schrankwand"
+- tapOn:
+    id: space-w
+- inputText: "300"
+- tapOn:
+    id: space-h
+- inputText: "250"
+- hideKeyboard
+- tapOn:
+    id: save-space
+- tapOn: "(Zurück|Back)"
+- extendedWaitUntil:
+    visible: ".*Sofaecke.*"
+    timeout: 10000
+- takeScreenshot: store-2-plaetze
+# Neustart: Daten bleiben
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: ".*Waschmaschinen-Nische.*"
+    timeout: 60000
+- assertVisible: ".*Schrankwand.*"

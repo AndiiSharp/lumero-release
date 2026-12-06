@@ -1,0 +1,27 @@
+{
+    "bundleId":  "de.lumvero.passtrein",
+    "slug":  "passtrein",
+    "version":  "1.0.0",
+    "locale":  "de-DE",
+    "name":  "Lumvero Passt rein: Möbelmaß",
+    "subtitle":  "Passt das Möbel? Vorher prüfen",
+    "keywords":  "nische,schrank,waschmaschine,sofa,maße,stellplatz,einrichten,umzug,kühlschrank,vergleich,abstand",
+    "promo":  "Breite, Höhe, Tiefe eintragen und sofort sehen, ob es passt – oder wie viele Zentimeter fehlen. Ohne Konto, ohne Werbung, offline.",
+    "description":  "Passt die Waschmaschine in die Nische? Bekommt das neue Sofa noch Platz neben dem Regal? Passt rein beantwortet das mit den Maßen, die du selbst gemessen hast – schnell genug, um es im Möbelhaus mit einer Hand zu nutzen.\n\nSO FUNKTIONIERT ES\n1. Platz anlegen: Name, Breite, Höhe und Tiefe – zum Beispiel „Nische Bad“.\n2. Möbel eintragen: Maße aus dem Prospekt oder Shop abtippen.\n3. Ergebnis lesen: „Passt laut Maßen“, „Kein Spielraum“, „Zu groß“ oder „Angaben fehlen“ – mit Rechenweg je Achse.\n\nKLARE ANTWORT STATT SCHÄTZUNG\n• Zu jeder Achse siehst du, was verfügbar ist, was benötigt wird und was übrig bleibt oder fehlt.\n• Beispiel: „61 cm Waschmaschine + 3 cm Abstand = 64 cm benötigt. Verfügbar: 60 cm.“ → 4 cm zu tief.\n• Fehlt ein Maß, sagt die App „Angaben fehlen“ – niemals „passt“.\n• Geht es genau auf, heißt es „Kein Spielraum“ statt „passt locker“.\n\nABSTÄNDE, DIE DU BRAUCHST\nTrag links, rechts, oben, hinten und vorne eigene Abstände ein, etwa laut Herstellerangabe. Die App erfindet keine Standardwerte.\n\nMEHRERE MÖBEL VERGLEICHEN\nMehrere Kandidaten für denselben Platz werden nach Passung sortiert: erst was passt, dann was knapp wird, dann was fehlt. Der Preis ist nur Info und entscheidet nie über „passt“.\n\nBEWUSST DREHEN\nEin Möbel lässt sich um 90° gedreht prüfen. Die App zeigt dann ausdrücklich, dass Breite und Tiefe getauscht sind – nie still im Hintergrund.\n\nMASSKARTE TEILEN\nErstelle ein PDF mit Platz, Maßen, Ergebnissen und auf Wunsch Fotos. Vor dem Teilen siehst du, was enthalten ist. Empfänger brauchen die App nicht.\n\nPRIVAT UND OFFLINE\nKein Konto, keine Werbung, keine Analyse, kein eigener Server. Deine Daten bleiben auf dem Gerät; ein aktiviertes Gerätebackup (iCloud) kann sie enthalten. Fotos und Shoplinks sind optional – ein Link ist nur ein Lesezeichen.\n\nWAS DIE APP NICHT PRÜFT\nTransportweg, Treppenhaus, Türschwenk, Anschlüsse, Lüftung, Sockelleisten und Tragfähigkeit. Das Ergebnis gilt laut den eingegebenen Maßen. Tipp: an mehreren Stellen messen und das kleinste Maß eintragen.\n\nEinheiten: Zentimeter und Millimeter. Sprachen: Deutsch und Englisch.",
+    "reviewNotes":  "1. No account, no login, no server, no in-app purchases, no ads, no analytics. The app works fully offline; all data stays in the app\u0027s private storage on the device. The user interface follows the device language (German or English).\n\n2. Purpose: check whether a piece of furniture or an appliance fits a measured space. The user enters width, height and depth of a space and of one or more items; the app compares the numbers and explains the result per axis (e.g. \"4 cm too deep\").\n\n3. Test path (German button names in quotes, English in brackets): tap \"Neuen Platz anlegen\" [Add a space], tap the template \"Waschmaschinen-Nische\" [Washer alcove], enter 60 / 85 / 60, tap \"Speichern\" [Save]. Tap \"Möbel eintragen\" [Add item], enter name \"Test\", 59,5 / 84,5 / 61, switch on \"Abstand einplanen\" [Plan clearance] and enter 3 for back. The live result shows \"4 cm zu tief\" [4 cm too deep] with the calculation. Tap \"Speichern\" [Save]. Back on the space, \"Maßkarte teilen\" [Share measurement card] creates a PDF and opens the system share sheet.\n\n4. Camera and photo library are used only when the user taps a photo button. Photos are stored only inside the app. Shop links open in the browser only when tapped.\n\n5. Tested in the iOS Simulator with the same source and on Android devices/emulators; no physical iPhone was available to us, so the camera itself was tested only on Android.\n\n6. All content and artwork are our own. No demo account is needed.",
+    "category":  "UTILITIES",
+    "subcategory":  null,
+    "copyright":  "2026 Andrej Uvalic",
+    "supportUrl":  "https://andiisharp.github.io/lumero-apps/passtrein-support.html",
+    "privacyUrl":  "https://andiisharp.github.io/lumero-apps/passtrein-datenschutz.html",
+    "marketingUrl":  "https://andiisharp.github.io/lumero-apps/",
+    "screenshotDisplay":  "APP_IPHONE_67",
+    "releaseType":  "AFTER_APPROVAL",
+    "territories":  [
+                        "DEU",
+                        "AUT",
+                        "CHE",
+                        "LUX",
+                        "LIE"
+                    ]
+}
