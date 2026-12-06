@@ -21,9 +21,19 @@ appId: de.lumvero.passtrein
 - tapOn:
     id: space-w
 - inputText: "60"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: space-h
+    centerElement: true
 - tapOn:
     id: space-h
 - inputText: "85"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: space-d
+    centerElement: true
 - tapOn:
     id: space-d
 - inputText: "60"
@@ -40,12 +50,27 @@ appId: de.lumvero.passtrein
 - tapOn:
     id: cand-name
 - inputText: "Waschmaschine A"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: cand-w
+    centerElement: true
 - tapOn:
     id: cand-w
 - inputText: "59,5"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: cand-h
+    centerElement: true
 - tapOn:
     id: cand-h
 - inputText: "84,5"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: cand-d
+    centerElement: true
 - tapOn:
     id: cand-d
 - inputText: "61"
@@ -79,12 +104,27 @@ appId: de.lumvero.passtrein
 - tapOn:
     id: cand-name
 - inputText: "Waschmaschine B"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: cand-w
+    centerElement: true
 - tapOn:
     id: cand-w
 - inputText: "59,5"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: cand-h
+    centerElement: true
 - tapOn:
     id: cand-h
 - inputText: "84,5"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: cand-d
+    centerElement: true
 - tapOn:
     id: cand-d
 - inputText: "55"
@@ -102,12 +142,27 @@ appId: de.lumvero.passtrein
 - tapOn:
     id: cand-name
 - inputText: "Trockner C"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: cand-w
+    centerElement: true
 - tapOn:
     id: cand-w
 - inputText: "60"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: cand-h
+    centerElement: true
 - tapOn:
     id: cand-h
 - inputText: "80"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: cand-d
+    centerElement: true
 - tapOn:
     id: cand-d
 - inputText: "55"
@@ -140,12 +195,27 @@ appId: de.lumvero.passtrein
 - tapOn:
     id: space-name
 - inputText: "Sofaecke"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: space-w
+    centerElement: true
 - tapOn:
     id: space-w
 - inputText: "240"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: space-h
+    centerElement: true
 - tapOn:
     id: space-h
 - inputText: "90"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: space-d
+    centerElement: true
 - tapOn:
     id: space-d
 - inputText: "100"
@@ -157,12 +227,27 @@ appId: de.lumvero.passtrein
 - tapOn:
     id: cand-name
 - inputText: "Sofa Lina"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: cand-w
+    centerElement: true
 - tapOn:
     id: cand-w
 - inputText: "220"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: cand-h
+    centerElement: true
 - tapOn:
     id: cand-h
 - inputText: "85"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: cand-d
+    centerElement: true
 - tapOn:
     id: cand-d
 - inputText: "95"
@@ -179,9 +264,19 @@ appId: de.lumvero.passtrein
 - tapOn:
     id: space-name
 - inputText: "Schrankwand"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: space-w
+    centerElement: true
 - tapOn:
     id: space-w
 - inputText: "300"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: space-h
+    centerElement: true
 - tapOn:
     id: space-h
 - inputText: "250"
