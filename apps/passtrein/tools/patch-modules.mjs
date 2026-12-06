@@ -9,6 +9,12 @@ const patches = [
     from: 'return requestedPermissions.contains(permission)',
     to: 'return requestedPermissions?.contains(permission) ?: false',
   },
+  {
+    // iOS 26 SDK: Calendar.Identifier hat neue Fälle (.bangla, .gujarati, …) -> switch nicht mehr erschöpfend
+    file: 'node_modules/expo-localization/ios/LocalizationModule.swift',
+    from: '      return "iso8601"\n    }',
+    to: '      return "iso8601"\n    default:\n      return "gregory"\n    }',
+  },
 ];
 for (const p of patches) {
   const f = path.join(root, p.file);
