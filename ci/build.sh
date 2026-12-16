@@ -56,7 +56,7 @@ if xcrun simctl spawn "$DEV" launchctl list | grep -q "$BID"; then echo "app sti
 xcrun simctl spawn "$DEV" log show --last 5m --style compact --predicate "process == \"$SCHEME\"" > "$OUT/sim-log.txt" 2>/dev/null || true
 # App Store wants 6.7"/6.9" portrait screenshots: normalise to 1290x2796
 mkdir -p "$OUT/store-shots"
-find "$OUT/maestro" "$OUT/shots" -path '*takeScreenshot*' -name '*.png' -o -path "$OUT/shots/*" -name '*.png' 2>/dev/null | while read -r f; do cp "$f" "$OUT/store-shots/$(basename "$f")"; done
+find "$OUT/maestro" "$OUT/shots" -name '*.png' 2>/dev/null | while read -r f; do cp "$f" "$OUT/store-shots/$(basename "$f")"; done
 ls -la "$OUT/store-shots"
 xcrun simctl shutdown "$DEV" || true
 [ "$MRC" = 0 ] || [ "${GUIDED_OPTIONAL:-}" = "1" ] || { echo "GUIDED TEST FAILED - not uploading"; exit 1; }
