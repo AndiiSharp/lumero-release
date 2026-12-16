@@ -21,7 +21,12 @@ appId: com.lumvero.passtrein
 - tapOn:
     id: space-w
 - inputText: "60"
-# hideKeyboard wird auf iOS von Maestro nicht unterstuetzt
+- tapOn:
+    text: "(Fertig|Done)"
+    optional: true
+- tapOn:
+    point: "50%,10%"
+    optional: true
 - scrollUntilVisible:
     element:
       id: space-h
@@ -29,7 +34,12 @@ appId: com.lumvero.passtrein
 - tapOn:
     id: space-h
 - inputText: "85"
-# hideKeyboard wird auf iOS von Maestro nicht unterstuetzt
+- tapOn:
+    text: "(Fertig|Done)"
+    optional: true
+- tapOn:
+    point: "50%,10%"
+    optional: true
 - scrollUntilVisible:
     element:
       id: space-d
@@ -37,7 +47,12 @@ appId: com.lumvero.passtrein
 - tapOn:
     id: space-d
 - inputText: "60"
-# hideKeyboard wird auf iOS von Maestro nicht unterstuetzt
+- tapOn:
+    text: "(Fertig|Done)"
+    optional: true
+- tapOn:
+    point: "50%,10%"
+    optional: true
 - tapOn:
     id: save-space
 - extendedWaitUntil:
@@ -50,7 +65,12 @@ appId: com.lumvero.passtrein
 - tapOn:
     id: cand-name
 - inputText: "Waschmaschine A"
-# hideKeyboard wird auf iOS von Maestro nicht unterstuetzt
+- tapOn:
+    text: "(Fertig|Done)"
+    optional: true
+- tapOn:
+    point: "50%,10%"
+    optional: true
 - scrollUntilVisible:
     element:
       id: cand-w
@@ -58,7 +78,12 @@ appId: com.lumvero.passtrein
 - tapOn:
     id: cand-w
 - inputText: "59,5"
-# hideKeyboard wird auf iOS von Maestro nicht unterstuetzt
+- tapOn:
+    text: "(Fertig|Done)"
+    optional: true
+- tapOn:
+    point: "50%,10%"
+    optional: true
 - scrollUntilVisible:
     element:
       id: cand-h
@@ -66,7 +91,12 @@ appId: com.lumvero.passtrein
 - tapOn:
     id: cand-h
 - inputText: "84,5"
-# hideKeyboard wird auf iOS von Maestro nicht unterstuetzt
+- tapOn:
+    text: "(Fertig|Done)"
+    optional: true
+- tapOn:
+    point: "50%,10%"
+    optional: true
 - scrollUntilVisible:
     element:
       id: cand-d
@@ -74,7 +104,12 @@ appId: com.lumvero.passtrein
 - tapOn:
     id: cand-d
 - inputText: "61"
-# hideKeyboard wird auf iOS von Maestro nicht unterstuetzt
+- tapOn:
+    text: "(Fertig|Done)"
+    optional: true
+- tapOn:
+    point: "50%,10%"
+    optional: true
 - scrollUntilVisible:
     element:
       id: toggle-clearance
@@ -86,7 +121,12 @@ appId: com.lumvero.passtrein
 - tapOn:
     id: cl-back
 - inputText: "3"
-# hideKeyboard wird auf iOS von Maestro nicht unterstuetzt
+- tapOn:
+    text: "(Fertig|Done)"
+    optional: true
+- tapOn:
+    point: "50%,10%"
+    optional: true
 - scrollUntilVisible:
     element: ".*4 cm zu tief.*"
     direction: UP
@@ -104,7 +144,12 @@ appId: com.lumvero.passtrein
 - tapOn:
     id: cand-name
 - inputText: "Waschmaschine B"
-# hideKeyboard wird auf iOS von Maestro nicht unterstuetzt
+- tapOn:
+    text: "(Fertig|Done)"
+    optional: true
+- tapOn:
+    point: "50%,10%"
+    optional: true
 - scrollUntilVisible:
     element:
       id: cand-w
@@ -112,7 +157,12 @@ appId: com.lumvero.passtrein
 - tapOn:
     id: cand-w
 - inputText: "59,5"
-# hideKeyboard wird auf iOS von Maestro nicht unterstuetzt
+- tapOn:
+    text: "(Fertig|Done)"
+    optional: true
+- tapOn:
+    point: "50%,10%"
+    optional: true
 - scrollUntilVisible:
     element:
       id: cand-h
@@ -120,7 +170,12 @@ appId: com.lumvero.passtrein
 - tapOn:
     id: cand-h
 - inputText: "84,5"
-# hideKeyboard wird auf iOS von Maestro nicht unterstuetzt
+- tapOn:
+    text: "(Fertig|Done)"
+    optional: true
+- tapOn:
+    point: "50%,10%"
+    optional: true
 - scrollUntilVisible:
     element:
       id: cand-d
@@ -128,7 +183,12 @@ appId: com.lumvero.passtrein
 - tapOn:
     id: cand-d
 - inputText: "55"
-# hideKeyboard wird auf iOS von Maestro nicht unterstuetzt
+- tapOn:
+    text: "(Fertig|Done)"
+    optional: true
+- tapOn:
+    point: "50%,10%"
+    optional: true
 - tapOn:
     id: save-cand
 - extendedWaitUntil:
@@ -142,7 +202,12 @@ appId: com.lumvero.passtrein
 - tapOn:
     id: cand-name
 - inputText: "Trockner C"
-# hideKeyboard wird auf iOS von Maestro nicht unterstuetzt
+- tapOn:
+    text: "(Fertig|Done)"
+    optional: true
+- tapOn:
+    point: "50%,10%"
+    optional: true
 - scrollUntilVisible:
     element:
       id: cand-w
@@ -150,7 +215,12 @@ appId: com.lumvero.passtrein
 - tapOn:
     id: cand-w
 - inputText: "60"
-# hideKeyboard wird auf iOS von Maestro nicht unterstuetzt
+- tapOn:
+    text: "(Fertig|Done)"
+    optional: true
+- tapOn:
+    point: "50%,10%"
+    optional: true
 - scrollUntilVisible:
     element:
       id: cand-h
@@ -158,7 +228,12 @@ appId: com.lumvero.passtrein
 - tapOn:
     id: cand-h
 - inputText: "80"
-# hideKeyboard wird auf iOS von Maestro nicht unterstuetzt
+- tapOn:
+    text: "(Fertig|Done)"
+    optional: true
+- tapOn:
+    point: "50%,10%"
+    optional: true
 - scrollUntilVisible:
     element:
       id: cand-d
@@ -166,7 +241,12 @@ appId: com.lumvero.passtrein
 - tapOn:
     id: cand-d
 - inputText: "55"
-# hideKeyboard wird auf iOS von Maestro nicht unterstuetzt
+- tapOn:
+    text: "(Fertig|Done)"
+    optional: true
+- tapOn:
+    point: "50%,10%"
+    optional: true
 - tapOn:
     id: save-cand
 - extendedWaitUntil:
@@ -195,7 +275,12 @@ appId: com.lumvero.passtrein
 - tapOn:
     id: space-name
 - inputText: "Sofaecke"
-# hideKeyboard wird auf iOS von Maestro nicht unterstuetzt
+- tapOn:
+    text: "(Fertig|Done)"
+    optional: true
+- tapOn:
+    point: "50%,10%"
+    optional: true
 - scrollUntilVisible:
     element:
       id: space-w
@@ -203,7 +288,12 @@ appId: com.lumvero.passtrein
 - tapOn:
     id: space-w
 - inputText: "240"
-# hideKeyboard wird auf iOS von Maestro nicht unterstuetzt
+- tapOn:
+    text: "(Fertig|Done)"
+    optional: true
+- tapOn:
+    point: "50%,10%"
+    optional: true
 - scrollUntilVisible:
     element:
       id: space-h
@@ -211,7 +301,12 @@ appId: com.lumvero.passtrein
 - tapOn:
     id: space-h
 - inputText: "90"
-# hideKeyboard wird auf iOS von Maestro nicht unterstuetzt
+- tapOn:
+    text: "(Fertig|Done)"
+    optional: true
+- tapOn:
+    point: "50%,10%"
+    optional: true
 - scrollUntilVisible:
     element:
       id: space-d
@@ -219,7 +314,12 @@ appId: com.lumvero.passtrein
 - tapOn:
     id: space-d
 - inputText: "100"
-# hideKeyboard wird auf iOS von Maestro nicht unterstuetzt
+- tapOn:
+    text: "(Fertig|Done)"
+    optional: true
+- tapOn:
+    point: "50%,10%"
+    optional: true
 - tapOn:
     id: save-space
 - tapOn:
@@ -227,7 +327,12 @@ appId: com.lumvero.passtrein
 - tapOn:
     id: cand-name
 - inputText: "Sofa Lina"
-# hideKeyboard wird auf iOS von Maestro nicht unterstuetzt
+- tapOn:
+    text: "(Fertig|Done)"
+    optional: true
+- tapOn:
+    point: "50%,10%"
+    optional: true
 - scrollUntilVisible:
     element:
       id: cand-w
@@ -235,7 +340,12 @@ appId: com.lumvero.passtrein
 - tapOn:
     id: cand-w
 - inputText: "220"
-# hideKeyboard wird auf iOS von Maestro nicht unterstuetzt
+- tapOn:
+    text: "(Fertig|Done)"
+    optional: true
+- tapOn:
+    point: "50%,10%"
+    optional: true
 - scrollUntilVisible:
     element:
       id: cand-h
@@ -243,7 +353,12 @@ appId: com.lumvero.passtrein
 - tapOn:
     id: cand-h
 - inputText: "85"
-# hideKeyboard wird auf iOS von Maestro nicht unterstuetzt
+- tapOn:
+    text: "(Fertig|Done)"
+    optional: true
+- tapOn:
+    point: "50%,10%"
+    optional: true
 - scrollUntilVisible:
     element:
       id: cand-d
@@ -251,7 +366,12 @@ appId: com.lumvero.passtrein
 - tapOn:
     id: cand-d
 - inputText: "95"
-# hideKeyboard wird auf iOS von Maestro nicht unterstuetzt
+- tapOn:
+    text: "(Fertig|Done)"
+    optional: true
+- tapOn:
+    point: "50%,10%"
+    optional: true
 - tapOn:
     id: save-cand
 - extendedWaitUntil:
@@ -264,7 +384,12 @@ appId: com.lumvero.passtrein
 - tapOn:
     id: space-name
 - inputText: "Schrankwand"
-# hideKeyboard wird auf iOS von Maestro nicht unterstuetzt
+- tapOn:
+    text: "(Fertig|Done)"
+    optional: true
+- tapOn:
+    point: "50%,10%"
+    optional: true
 - scrollUntilVisible:
     element:
       id: space-w
@@ -272,7 +397,12 @@ appId: com.lumvero.passtrein
 - tapOn:
     id: space-w
 - inputText: "300"
-# hideKeyboard wird auf iOS von Maestro nicht unterstuetzt
+- tapOn:
+    text: "(Fertig|Done)"
+    optional: true
+- tapOn:
+    point: "50%,10%"
+    optional: true
 - scrollUntilVisible:
     element:
       id: space-h
@@ -280,7 +410,12 @@ appId: com.lumvero.passtrein
 - tapOn:
     id: space-h
 - inputText: "250"
-# hideKeyboard wird auf iOS von Maestro nicht unterstuetzt
+- tapOn:
+    text: "(Fertig|Done)"
+    optional: true
+- tapOn:
+    point: "50%,10%"
+    optional: true
 - tapOn:
     id: save-space
 - tapOn: "(Zurück|Back)"
