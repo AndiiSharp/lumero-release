@@ -13,7 +13,7 @@
       "backgroundColor": "#F4F2EE"
     },
     "ios": {
-      "bundleIdentifier": "de.lumvero.passtrein",
+      "bundleIdentifier": "com.lumvero.passtrein",
       "buildNumber": "1",
       "supportsTablet": false,
       "infoPlist": {
