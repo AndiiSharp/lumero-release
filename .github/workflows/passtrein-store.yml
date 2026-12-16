@@ -1,5 +1,5 @@
 # Lumvero Passt rein only: optional signed build + upload, then App Store Connect steps from ci/passtrein-run.json:
-#   {"build": true|false, "steps": [["bundle"], ["setup","ci/shots/passtrein"], ["pricing"], ["attach","run"], ["submit"], ["status"]]}
+#   {"build": true|false, "steps": [["bundle"], ["setup","ci/shots/passtrein"], ["pricing"], ["attach","run"], ["submit"], ["release"], ["status"]]}
 name: Passt rein store
 on:
   push:
@@ -56,6 +56,12 @@ jobs:
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
+      - name: Download build artifact (store shots)
+        if: needs.plan.outputs.build == '1'
+        uses: actions/download-artifact@v4
+        with:
+          name: out-passtrein
+          path: out/passtrein
       - run: pip install -q pyjwt cryptography
       - name: App Store Connect steps
         env:
