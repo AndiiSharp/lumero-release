@@ -1,1 +1,1 @@
-{"build":false,"steps":[["setup","out/passtrein/store-shots"],["pricing"],["attach","17"],["submit"],["status"]]}
+{"build":false,"steps":[["status"]]}
