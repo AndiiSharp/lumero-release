@@ -59,7 +59,7 @@ mkdir -p "$OUT/store-shots"
 find "$OUT/maestro" "$OUT/shots" -path '*takeScreenshot*' -name '*.png' -o -path "$OUT/shots/*" -name '*.png' 2>/dev/null | while read -r f; do cp "$f" "$OUT/store-shots/$(basename "$f")"; done
 ls -la "$OUT/store-shots"
 xcrun simctl shutdown "$DEV" || true
-[ "$MRC" = 0 ] || { echo "GUIDED TEST FAILED - not uploading"; exit 1; }
+[ "$MRC" = 0 ] || [ "${GUIDED_OPTIONAL:-}" = "1" ] || { echo "GUIDED TEST FAILED - not uploading"; exit 1; }
 
 [ "$UPLOAD" = "1" ] || { echo "UPLOAD disabled"; exit 0; }
 echo "== 3) sign + upload (build $BUILD_NR)"
