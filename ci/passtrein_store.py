@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Lumvero Passt rein store steps on top of ci/asc.py (API key auth from env). Touches only de.lumvero.passtrein.
+"""Lumvero Passt rein store steps on top of ci/asc.py (API key auth from env). Touches only com.lumvero.passtrein.
 
-  bundle                 register de.lumvero.passtrein (if missing)
+  bundle                 register com.lumvero.passtrein (if missing)
   setup  <shotdir>       metadata, age rating, review details, screenshots (asc.cmd_setup) + release type MANUAL
   pricing                price 0 and availability only in meta["territories"]
   attach <build_nr>      wait for processing, attach build
