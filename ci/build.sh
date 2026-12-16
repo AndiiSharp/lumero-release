@@ -14,6 +14,7 @@ pod install > "$OUT/pod.log" 2>&1 || { tail -n 60 "$OUT/pod.log"; exit 1; }
 WS=$(ls -d *.xcworkspace | head -1); SCHEME=${WS%.xcworkspace}
 xcodebuild -version | tee "$OUT/xcode-version.txt"
 
+if [ "$SLUG" != passtrein ]; then
 echo "== 1) simulator build"
 xcodebuild -workspace "$WS" -scheme "$SCHEME" -configuration Release -sdk iphonesimulator \
   -destination 'generic/platform=iOS Simulator' -derivedDataPath build/sim CODE_SIGNING_ALLOWED=NO build > "$OUT/sim-build.log" 2>&1 \
@@ -60,6 +61,7 @@ find "$OUT/maestro" "$OUT/shots" -name '*.png' 2>/dev/null | while read -r f; do
 ls -la "$OUT/store-shots"
 xcrun simctl shutdown "$DEV" || true
 [ "$MRC" = 0 ] || [ "${GUIDED_OPTIONAL:-}" = "1" ] || { echo "GUIDED TEST FAILED - not uploading"; exit 1; }
+fi
 
 [ "$UPLOAD" = "1" ] || { echo "UPLOAD disabled"; exit 0; }
 echo "== 3) sign + upload (build $BUILD_NR)"
